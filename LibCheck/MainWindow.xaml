@@ -1,0 +1,178 @@
+﻿<Window x:Class="LibCheck.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:LibCheck"
+        xmlns:c="clr-namespace:LibCheck.Controls"
+        xmlns:cv="clr-namespace:LibCheck.Converter"
+        mc:Ignorable="d"
+        DataContext="{Binding RelativeSource={RelativeSource Self}}"
+        Title="Zusi•Check" UseLayoutRounding="True" SnapsToDevicePixels="True" ResizeMode="CanMinimize" SizeToContent="WidthAndHeight">
+
+    <Window.Resources>
+        <cv:DigitConverter x:Key="DigitConverter"/>
+
+        <LinearGradientBrush x:Key="DigitBackgroundBrush">
+            <GradientStop Color="LightGray"/>
+            <GradientStop Color="WhiteSmoke" Offset="0.5"/>
+            <GradientStop Color="DarkGray" Offset="1"/>
+        </LinearGradientBrush>
+
+        <Style TargetType="{x:Type Button}">
+            <Setter Property="Content" Value="{Binding Command.Text, RelativeSource={RelativeSource Self}}"/>
+            <Setter Property="Padding" Value="12,3"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+        <UniformGrid Columns="6" Margin="3,6,3,0">
+            <!-- Landschaften /L -->
+            <Border BorderBrush="Black" BorderThickness="1" Padding="6" CornerRadius="6" Margin="3,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <CheckBox Content="Landschaften" IsChecked="{Binding RunLandscapes, Mode=TwoWay}">
+                        <CheckBox.Style>
+                            <Style BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="{x:Type CheckBox}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRunningLandscapes}" Value="True">
+                                        <Setter Property="Foreground" Value="Red"/>
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                    <c:Counter Grid.Row="1" HorizontalAlignment="Center" Margin="0,6,0,0" Value="{Binding CountLandscapes, Mode=OneWay}"/>
+                </Grid>
+            </Border>
+            <!-- 3D-Objekte /3 -->
+            <Border x:Name="brd" BorderBrush="Black" BorderThickness="1" Padding="6" CornerRadius="6" Margin="3,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <CheckBox Content="3D-Objekte" IsChecked="{Binding RunObjects, Mode=TwoWay}">
+                        <CheckBox.Style>
+                            <Style BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="{x:Type CheckBox}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRunningObjects}" Value="True">
+                                        <Setter Property="Foreground" Value="Red"/>
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                    <c:Counter Value="{Binding CountObjects, Mode=OneWay}" Grid.Row="1" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                </Grid>
+            </Border>
+            <!-- Strecken /S -->
+            <Border BorderBrush="Black" BorderThickness="1" Padding="6" CornerRadius="6" Margin="3,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <CheckBox Content="Strecken" IsChecked="{Binding RunRoutes, Mode=TwoWay}">
+                        <CheckBox.Style>
+                            <Style BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="{x:Type CheckBox}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRunningRoutes}" Value="True">
+                                        <Setter Property="Foreground" Value="Red"/>
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                    <c:Counter Value="{Binding CountRoutes, Mode=OneWay}" Grid.Row="1" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                </Grid>
+            </Border>
+            <!-- Fahrpläne /F -->
+            <Border BorderBrush="Black" BorderThickness="1" Padding="6" CornerRadius="6" Margin="3,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <CheckBox Content="Fahrpläne" IsChecked="{Binding RunTimetables, Mode=TwoWay}">
+                        <CheckBox.Style>
+                            <Style BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="{x:Type CheckBox}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRunningTimetables}" Value="True">
+                                        <Setter Property="Foreground" Value="Red"/>
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                    <c:Counter Grid.Row="1" HorizontalAlignment="Center" Margin="0,6,0,0" Value="{Binding CountTimetables, Mode=OneWay}"/>
+                </Grid>
+            </Border>
+            <!-- Züge /Z -->
+            <Border BorderBrush="Black" BorderThickness="1" Padding="6" CornerRadius="6" Margin="3,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <CheckBox Content="Züge" IsChecked="{Binding RunTrains, Mode=TwoWay}">
+                        <CheckBox.Style>
+                            <Style BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="{x:Type CheckBox}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRunningTrains}" Value="True">
+                                        <Setter Property="Foreground" Value="Red"/>
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                    <c:Counter Value="{Binding CountTrains, Mode=OneWay}" HorizontalAlignment="Center" Grid.Row="1" Margin="0,6,0,0"/>
+                </Grid>
+            </Border>
+            <!-- Fahrzeuge /F -->
+            <Border BorderBrush="Black" BorderThickness="1" Padding="6" CornerRadius="6" Margin="3,0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition/>
+                    </Grid.RowDefinitions>
+                    <CheckBox Content="Fahrzeuge" IsChecked="{Binding RunVehicles, Mode=TwoWay}">
+                        <CheckBox.Style>
+                            <Style BasedOn="{StaticResource {x:Type CheckBox}}" TargetType="{x:Type CheckBox}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsRunningVehicles}" Value="True">
+                                        <Setter Property="Foreground" Value="Red"/>
+                                        <Setter Property="IsEnabled" Value="False"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </CheckBox.Style>
+                    </CheckBox>
+                    <c:Counter Value="{Binding CountVehicles,Mode=OneWay}" Grid.Row="1" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                </Grid>
+            </Border>
+        </UniformGrid>
+        <Button Grid.Row="1" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,6" Command="{x:Static local:MainWindow.StartCommand}"/>
+    </Grid>
+</Window>

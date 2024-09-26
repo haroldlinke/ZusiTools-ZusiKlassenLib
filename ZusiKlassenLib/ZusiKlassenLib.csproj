@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFrameworks>net6.0-windows;net48</TargetFrameworks>
+		<UseWPF>true</UseWPF>
+		<Version>6.3.2</Version>
+		<Authors>Holger Maaß, Harold Linke</Authors>
+		<Description>Bibliothek für Zugriff auf Zusi-XML-Objekte</Description>
+		<Copyright>Copyright © 2016-2024 Holger Maaß, Harold Linke</Copyright>
+		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+		<LangVersion>9.0</LangVersion>
+		<PackageLicenseExpression>MIT</PackageLicenseExpression>
+		<AssemblyVersion></AssemblyVersion>
+	</PropertyGroup>
+
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+		<Exec Command="rem &quot;C:\Program Files (x86)\Microsoft SDKs\ClickOnce\SignTool\signtool.exe&quot; sign -f &quot;D:\development\Certificate\develop.pfx&quot; -p admin123 -fd sha256 -td sha256 -tr http://timestamp.digicert.com $(TargetPath)" />
+	</Target>
+
+	<ItemGroup>
+	  <PackageReference Include="DDSLib" Version="6.2.0" />
+	  <PackageReference Include="DDSLib.WPF" Version="6.2.0" />
+	  <PackageReference Include="Sovoma" Version="6.2.0" />
+	  <PackageReference Include="Sovoma.WPF" Version="6.7.3" />
+	</ItemGroup>
+
+</Project>
