@@ -22,75 +22,115 @@ using ZusiKlassenLib.Common;
 
 namespace ZusiKlassenLib.Fahrplan
 {
-    [Serializable]
-    public class Zugdaten : ZusiObject
-    {
-        #region attributes & elements
+  [Serializable]
+  public class Zugdaten : ZusiObject
+  {
+    #region attributes & elements
 #pragma warning disable IDE0052
-        private static readonly string[] _knownAttribs =
-        {
+    private static readonly string[] _knownAttribs =
+    {
             "ZugsicherungHS",
             "Lufthahn",
-            "PZBStoerschalter"
+            "PZBStoerschalter",
+            "IndusiZugart",
+            "BRA",
+            "BRH"
         };
 #pragma warning restore IDE0052
-        #endregion
+    #endregion
 
-        private ZusiTriState _zugsicherungHS;
-        private ZusiTriState _lufthahn;
-        private ZusiTriState _pzbStoerschalter;
+    private ZusiTriState _zugsicherungHS;
+    private ZusiTriState _lufthahn;
+    private ZusiTriState _pzbStoerschalter;
+    private Zugart _indusiZugart;
+    private readonly IntAttribute _brh;
+    private readonly IntAttribute _bra;
 
-        //---------------------------------------------------------------------
-        public ZusiTriState ZugsicherungHS
-        {
-            get => _zugsicherungHS;
-            set => _zugsicherungHS = value;
-        }
-
-        //---------------------------------------------------------------------
-        public ZusiTriState Lufthahn
-        {
-            get => _lufthahn;
-            set => _lufthahn = value;
-        }
-
-        //---------------------------------------------------------------------
-        public ZusiTriState PZBStoerschalter
-        {
-            get => _pzbStoerschalter;
-            set => _pzbStoerschalter = value;
-        }
-
-        //---------------------------------------------------------------------
-        public Zugdaten()
-        { }
-
-        //---------------------------------------------------------------------
-        public Zugdaten(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
-        {
-            _zugsicherungHS = TriStateConverter.Convert(x.GetAttrValue("ZugsicherungHS", ""));
-            _lufthahn = TriStateConverter.Convert(x.GetAttrValue("Lufthahn", ""));
-            _pzbStoerschalter = TriStateConverter.Convert(x.GetAttrValue("PZBStoerschalter", ""));
-        }
-
-        //---------------------------------------------------------------------
-        public Zugdaten(IZusiObjectParent parent, Zugdaten source)
-            : base(parent, source)
-        {
-            _zugsicherungHS = source._zugsicherungHS;
-            _lufthahn = source._lufthahn;
-            _pzbStoerschalter = source._pzbStoerschalter;
-        }
-
-        //---------------------------------------------------------------------
-        protected override void SaveAttributes(XmlWriter writer)
-        {
-            base.SaveAttributes(writer);
-
-            writer.WriteAttributeIf(_zugsicherungHS != ZusiTriState.Undefined, "ZugsicherungHS", (int)_zugsicherungHS);
-            writer.WriteAttributeIf(_lufthahn != ZusiTriState.Undefined, "Lufthahn", (int)_lufthahn);
-            writer.WriteAttributeIf(_pzbStoerschalter != ZusiTriState.Undefined, "PZBStoerschalter", (int)_pzbStoerschalter);
-        }
+    //---------------------------------------------------------------------
+    public ZusiTriState ZugsicherungHS
+    {
+      get => _zugsicherungHS;
+      set => _zugsicherungHS = value;
     }
+
+    //---------------------------------------------------------------------
+    public ZusiTriState Lufthahn
+    {
+      get => _lufthahn;
+      set => _lufthahn = value;
+    }
+
+    //---------------------------------------------------------------------
+    public ZusiTriState PZBStoerschalter
+    {
+      get => _pzbStoerschalter;
+      set => _pzbStoerschalter = value;
+    }
+
+    //---------------------------------------------------------------------
+    public Zugart IndusiZugart
+    {
+      get => _indusiZugart;
+      set => _indusiZugart = value;
+    }
+
+    //---------------------------------------------------------------------
+    public int BRH
+    {
+      get => _brh;
+      set => _brh.Value = value;
+    }
+
+    //---------------------------------------------------------------------
+    public int BRA
+    {
+      get => _bra;
+      set => _bra.Value = value;
+    }
+
+    //---------------------------------------------------------------------
+    public Zugdaten()
+    { }
+
+    //---------------------------------------------------------------------
+    public Zugdaten(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    {
+      _zugsicherungHS = TriStateConverter.Convert(x.GetAttrValue("ZugsicherungHS", ""));
+      _lufthahn = TriStateConverter.Convert(x.GetAttrValue("Lufthahn", ""));
+      _pzbStoerschalter = TriStateConverter.Convert(x.GetAttrValue("PZBStoerschalter", ""));
+      _bra = new IntAttribute(x, "BRA");
+      _brh = new IntAttribute(x, "BRH");
+      string s = x.GetAttrValue("IndusiZugart", "");
+      if (!string.IsNullOrEmpty(s))
+      {
+        _indusiZugart = (Zugart)int.Parse(s);
+      }
+    }
+
+    //---------------------------------------------------------------------
+    public Zugdaten(IZusiObjectParent parent, Zugdaten source)
+        : base(parent, source)
+    {
+      _zugsicherungHS = source._zugsicherungHS;
+      _lufthahn = source._lufthahn;
+      _pzbStoerschalter = source._pzbStoerschalter;
+      _bra = new IntAttribute(source._bra);
+      _brh = new IntAttribute(source._brh);
+      _indusiZugart = source._indusiZugart;
+    }
+
+    //---------------------------------------------------------------------
+    protected override void SaveAttributes(XmlWriter writer)
+    {
+      base.SaveAttributes(writer);
+
+      writer.WriteAttributeIf(_zugsicherungHS != ZusiTriState.Undefined, "ZugsicherungHS", (int)_zugsicherungHS);
+      writer.WriteAttributeIf(_lufthahn != ZusiTriState.Undefined, "Lufthahn", (int)_lufthahn);
+      writer.WriteAttributeIf(_pzbStoerschalter != ZusiTriState.Undefined, "PZBStoerschalter", (int)_pzbStoerschalter);
+      writer.WriteAttributeIf(_indusiZugart != Zugart.None, "IndusiZugart", (int)_indusiZugart);
+      _bra.Write(writer);
+      _brh.Write(writer);
+    }
+  }
 }

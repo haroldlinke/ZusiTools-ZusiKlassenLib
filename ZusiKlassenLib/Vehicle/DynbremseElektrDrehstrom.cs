@@ -34,11 +34,20 @@ namespace ZusiKlassenLib.Vehicle
             "MotorMaxFrequenz",
             "spUmschalt",
             "MaxOberstrom",
-            "MotorMaxSpannung"
+            "MotorMaxSpannung",
+            "OhneHS"
         };
+
+    private static readonly string[] _knownElems =
+        {
+            "BremsePE",
+            "BremseRE"
+        };
+
+
 #pragma warning restore IDE0052
 
-        public DynbremseElektrDrehstrom(IZusiObjectParent parent, XElement x)
+    public DynbremseElektrDrehstrom(IZusiObjectParent parent, XElement x)
             : base(parent, x)
         { }
     }

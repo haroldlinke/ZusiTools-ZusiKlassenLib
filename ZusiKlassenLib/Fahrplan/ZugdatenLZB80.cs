@@ -86,8 +86,9 @@ namespace ZusiKlassenLib.Fahrplan
         }
 
         //---------------------------------------------------------------------
-        public ZugdatenLZB80(IZusiObjectParent _/*parent*/, ZugdatenLZB80 source)
-        {
+        public ZugdatenLZB80(IZusiObjectParent parent, ZugdatenLZB80 source)
+    : base(parent, source)
+    {
             _lzbGefuehrt = new IntAttribute(source._lzbGefuehrt);
             _lzbStoerschalter = source._lzbStoerschalter;
             _vmz = new IntAttribute(source._vmz);

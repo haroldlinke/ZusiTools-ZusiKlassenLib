@@ -32,7 +32,11 @@ namespace ZusiKlassenLib.Vehicle
 
         private static readonly string[] _knownElems =
         {
-            "BremseH"
+            "BremseH",
+            "BremsePH",
+            "BremseRH",
+            "BremsePE",
+            "BremseRE"
         };
 #pragma warning restore IDE0052
 

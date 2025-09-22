@@ -20,12 +20,18 @@ using ZusiKlassenLib.Common;
 
 namespace ZusiKlassenLib.Vehicle
 {
-    //---------------------------------------------------------------------
-    [Serializable]
-    public class Bremse_KE_L2a : Bremse_KE_GPR_Scheibe
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class Bremse_KE_L2a : Bremse_KE_GPR_Scheibe
+  {
+#pragma warning disable IDE0052
+    private static readonly string[] _knownAttribs =
     {
-        public Bremse_KE_L2a(IZusiObjectParent parent, XElement x)
+            "Nachbremsfunktion"
+        };
+
+    public Bremse_KE_L2a(IZusiObjectParent parent, XElement x)
             : base(parent, x)
-        { }
-    }
+    { }
+  }
 }

@@ -30,7 +30,11 @@ namespace ZusiKlassenLib.Vehicle
             "LeistungPresser",
             "VolumenHB",
             "DruckHBMin",
-            "DruckHBMax"
+            "DruckHBMax",
+            "DruckAngleicher",
+            "NurWennHSEinDieselLaeuft",
+            "AutoAngleichenNachLoesen",
+            "AngleicherAutomatik"
         };
 
         private static readonly string[] _knownElems =

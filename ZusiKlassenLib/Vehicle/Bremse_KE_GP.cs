@@ -20,12 +20,20 @@ using ZusiKlassenLib.Common;
 
 namespace ZusiKlassenLib.Vehicle
 {
-    //---------------------------------------------------------------------
-    [Serializable]
-    public class Bremse_KE_GP : Bremssystem
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class Bremse_KE_GP : Bremssystem
+  {
+#pragma warning disable IDE0052
+    private static readonly string[] _knownAttribs =
     {
-        public Bremse_KE_GP(IZusiObjectParent parent, XElement x)
+            "AutomLastabh",
+            "Umstellgewicht",
+            "Kennung_BremsgewichtInfoMax"
+        };
+
+    public Bremse_KE_GP(IZusiObjectParent parent, XElement x)
             : base(parent, x)
-        { }
-    }
+    { }
+  }
 }

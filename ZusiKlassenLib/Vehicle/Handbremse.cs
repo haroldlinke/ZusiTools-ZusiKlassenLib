@@ -14,6 +14,7 @@
  * limitations under the License.
 */
 
+using Sovoma;
 using System;
 using System.Xml;
 using System.Xml.Linq;
@@ -21,41 +22,61 @@ using ZusiKlassenLib.Common;
 
 namespace ZusiKlassenLib.Vehicle
 {
-    //---------------------------------------------------------------------
-    [Serializable]
-    public class Handbremse : Bremse
-    {
-        #region attributes & elements
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class Handbremse : Bremse
+  {
+    #region attributes & elements
 #pragma warning disable IDE0052
-        private static readonly string[] _knownElems =
-        {
-            "BremsenKennungV"
+    private static readonly string[] _knownAttribs =
+    {
+            "Bodenbedienbar",
+            "Bremsgewicht",
+            "Bremskraft"
+        };
+
+    private static readonly string[] _knownElems =
+    {
+      "BremsenKennungV"
         };
 #pragma warning restore IDE0052
-        #endregion
+    #endregion
 
-        private readonly BremsenKennungV _bremsenKennungV;
+    private readonly BremsenKennungV _bremsenKennungV;
+    private readonly string _bodenbedienbar;
 
-        //---------------------------------------------------------------------
-        public Handbremse(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
-        {
-            _bremsenKennungV = new BremsenKennungV(this, x.Element("BremsenKennungV"));
-        }
 
-        //---------------------------------------------------------------------
-        public Handbremse(IZusiObjectParent parent, Handbremse source)
-            : base(parent, source)
-        {
-            //_bremsenKennungV = new(this, source._bremsenKennungV);
-        }
-
-        //---------------------------------------------------------------------
-        protected override void SaveElements(XmlWriter writer)
-        {
-            base.SaveElements(writer);
-
-            _bremsenKennungV.Save(writer);
-        }
+    //---------------------------------------------------------------------
+    public Handbremse(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    {
+      _bremsenKennungV = new BremsenKennungV(this, x.Element("BremsenKennungV"));
+      _bodenbedienbar = x.GetAttrValue("Bodenbedienbar", "");
     }
+
+    //---------------------------------------------------------------------
+    public Handbremse(IZusiObjectParent parent, Handbremse source)
+        : base(parent, source)
+    {
+      //_bremsenKennungV = new(this, source._bremsenKennungV);
+      _bodenbedienbar = source._bodenbedienbar;
+
+    }
+
+    protected override void SaveAttributes(XmlWriter writer)
+    {
+      base.SaveAttributes(writer);
+
+      writer.WriteAttributeStringIfNotEmpty("Bodenbedienbar", _bodenbedienbar);
+    }
+
+    //---------------------------------------------------------------------
+    protected override void SaveElements(XmlWriter writer)
+    {
+      base.SaveElements(writer);
+
+      _bremsenKennungV.Save(writer);
+      
+    }
+  }
 }

@@ -20,21 +20,32 @@ using ZusiKlassenLib.Common;
 
 namespace ZusiKlassenLib.Vehicle
 {
-    //---------------------------------------------------------------------
-    [Serializable]
-    public class BremseLuftEinlK1 : Bremssystem
-    {
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class BremseLuftEinlK1 : Bremssystem
+  {
 #pragma warning disable IDE0052
-        private static readonly string[] _knownAttribs =
-        {
-            "VolumenB"
-        };
+    private static readonly string[] _knownAttribs =
+    {
+      // <BremseLuftEinlK1 VolumenB="single" AnzahlAchsen="integer" Bremsbauart="integer enum"
+      // Loesezugtyp="integer" Umstellgewicht="single" VolumenZylinder="single"
+      // FBremsuebersetzung="single" HBLAnschluss="bool">
+
+      "VolumenB",
+      "AnzahlAchsen",
+      "Bremsbauart",
+      "Loesezugtyp",
+      "Umstellgewicht",
+      "Volumenzylinder",
+      "FBremsuebersetzung",
+      "HBLAnschluss"
+      };
 #pragma warning restore IDE0052
 
-        public override bool IsEinloesig => true;
+    public override bool IsEinloesig => true;
 
-        public BremseLuftEinlK1(IZusiObjectParent parent, XElement x)
+    public BremseLuftEinlK1(IZusiObjectParent parent, XElement x)
             : base(parent, x)
-        { }
-    }
+    { }
+  }
 }

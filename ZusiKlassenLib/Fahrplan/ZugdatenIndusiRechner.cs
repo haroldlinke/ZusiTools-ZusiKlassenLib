@@ -29,29 +29,11 @@ namespace ZusiKlassenLib.Fahrplan
         private static readonly string[] _knownAttribs =
         {
             "TfNummer",
-            "BRA",
-            "BRH",
         };
 #pragma warning restore IDE0052
         #endregion
 
-        private readonly IntAttribute _brh;
-        private readonly IntAttribute _bra;
         private readonly StringAttribute _tfNummer;
-
-        //---------------------------------------------------------------------
-        public int BRH
-        {
-            get => _brh;
-            set => _brh.Value = value;
-        }
-
-        //---------------------------------------------------------------------
-        public int BRA
-        {
-            get => _bra;
-            set => _bra.Value = value;
-        }
 
         //---------------------------------------------------------------------
         public string TfNummer
@@ -69,8 +51,6 @@ namespace ZusiKlassenLib.Fahrplan
             : base(parent, x)
         {
             _tfNummer = new StringAttribute(x, "TfNummer");
-            _bra = new IntAttribute(x, "BRA");
-            _brh = new IntAttribute(x, "BRH");
         }
 
         //---------------------------------------------------------------------
@@ -78,8 +58,6 @@ namespace ZusiKlassenLib.Fahrplan
             : base(parent, source)
         {
             _tfNummer = new StringAttribute(source._tfNummer);
-            _bra = new IntAttribute(source._bra);
-            _brh = new IntAttribute(source._brh);
         }
 
         //---------------------------------------------------------------------
@@ -88,8 +66,6 @@ namespace ZusiKlassenLib.Fahrplan
             base.SaveAttributes(writer);
 
             _tfNummer.Write(writer);
-            _bra.Write(writer);
-            _brh.Write(writer);
         }
     }
 }

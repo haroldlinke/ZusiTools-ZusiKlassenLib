@@ -20,14 +20,25 @@ using ZusiKlassenLib.Common;
 
 namespace ZusiKlassenLib.Vehicle
 {
-    //---------------------------------------------------------------------
-    [Serializable]
-    public class Bremse_KE_GPR_Klotz : Bremssystem
-    {
-        public override bool IsKlotzBremse => true;
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class Bremse_KE_GPR_Klotz : Bremssystem
+  {
+    private static readonly string[] _knownAttribs =
+        {
+            "AutomLastabh",
+        };
 
-        public Bremse_KE_GPR_Klotz(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
-        { }
-    }
+
+    private static readonly string[] _knownElems =
+        {
+            "BremseRrot"  // #todo#
+        };
+
+    public override bool IsKlotzBremse => true;
+
+    public Bremse_KE_GPR_Klotz(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    { }
+  }
 }

@@ -28,7 +28,8 @@ namespace ZusiKlassenLib.Vehicle
         private static readonly string[] _knownAttribs =
         {
             "FederspeicherZwangsbremsung",
-            "Sprachausgabe"
+            "Sprachausgabe",
+            "BremsKraft"
         };
 
         private static readonly string[] _knownElems =

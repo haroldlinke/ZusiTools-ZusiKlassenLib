@@ -28,7 +28,8 @@ namespace ZusiKlassenLib.Buchfahrplan
 #pragma warning disable IDE0052
         private static readonly string[] _knownAttribs =
         {
-            "FplIconNr"
+            "FplIconNr",
+            "FplIconParam"
         };
 #pragma warning restore IDE0052
         #endregion

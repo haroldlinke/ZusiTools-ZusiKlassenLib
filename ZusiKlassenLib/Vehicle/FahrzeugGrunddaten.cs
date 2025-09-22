@@ -22,13 +22,13 @@ using ZusiKlassenLib.Common;
 
 namespace ZusiKlassenLib.Vehicle
 {
-    //---------------------------------------------------------------------
-    [Serializable]
-    public class FahrzeugGrunddaten : ZusiGenericObject
-    {
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class FahrzeugGrunddaten : ZusiGenericObject
+  {
 #pragma warning disable IDE0052
-        private static readonly string[] _knownAttribs =
-        {
+    private static readonly string[] _knownAttribs =
+    {
             "RotationsZuschlag",
             "cwA",
             "Rollwiderstand",
@@ -49,80 +49,107 @@ namespace ZusiKlassenLib.Vehicle
             "StromabnehmerA",
             "StromabnehmerB",
             "StromabnehmerC",
-            "StromabnehmerD"
+            "StromabnehmerD",
+            "MaxZuladung",
+            "AnzahlTueren",
+            "Luftfederabsperrhaehne"
         };
 
-        private static readonly string[] _knownElems =
-        {
+    private static readonly string[] _knownElems =
+    {
             "SchlussVorne",
             "SchlussHinten"
         };
 #pragma warning restore IDE0052
 
-        private readonly double _achsstandSumme;
-        private readonly int _anzahlAchsen;
-        private readonly double _fesselAnfg;
-        private readonly double _fesselEnde;
-        private readonly double _laenge;
-        private readonly string _lokModus;
-        private readonly double _masse;
-        private readonly double _spMax;
+    private readonly double _achsstandSumme;
+    private readonly int _anzahlAchsen;
+    private readonly double _fesselAnfg;
+    private readonly double _fesselEnde;
+    private readonly double _laenge;
+    private readonly string _lokModus;
+    private readonly double _masse;
+    private readonly double _spMax;
+    private readonly double _maxzuladung;
+    private readonly int _anzahlTueren;
+    private readonly int _luftfederabsperrhaehne;
 
-        public double AchsstandSumme => _achsstandSumme;
-        public int AnzahlAchsen => _anzahlAchsen;
-        public double FesselAnfg => _fesselAnfg;
-        public double FesselEnde => _fesselEnde;
-        public double Laenge => _laenge;
-        public string LokModus => _lokModus;
-        public double Masse => _masse;
-        public double MaxSpeed => _spMax;
+    public double AchsstandSumme => _achsstandSumme;
+    public int AnzahlAchsen => _anzahlAchsen;
+    public double FesselAnfg => _fesselAnfg;
+    public double FesselEnde => _fesselEnde;
+    public double Laenge => _laenge;
+    public string LokModus => _lokModus;
+    public double Masse => _masse;
+    public double MaxSpeed => _spMax;
+    public double MaxZuladung => _maxzuladung;
+    public int AnzahlTueren => _anzahlTueren;
+    public int Luftfederabsperrhaehne => _luftfederabsperrhaehne;
 
-        public FahrzeugGrunddaten(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
-        {
-            string s = Attribute("Achsstandsumme");
-            if (!string.IsNullOrEmpty(s))
-            {
-                double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _achsstandSumme);
-            }
+    public FahrzeugGrunddaten(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    {
+      string s = Attribute("Achsstandsumme");
+      if (!string.IsNullOrEmpty(s))
+      {
+        double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _achsstandSumme);
+      }
 
-            s = Attribute("AnzahlAchsen");
-            if (!string.IsNullOrEmpty(s))
-            {
-                _ = int.TryParse(s, out _anzahlAchsen);
-            }
+      s = Attribute("AnzahlAchsen");
+      if (!string.IsNullOrEmpty(s))
+      {
+        _ = int.TryParse(s, out _anzahlAchsen);
+      }
 
-            s = Attribute("FesselAnfg");
-            if (!string.IsNullOrEmpty(s))
-            {
-                double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _fesselAnfg);
-            }
+      s = Attribute("FesselAnfg");
+      if (!string.IsNullOrEmpty(s))
+      {
+        double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _fesselAnfg);
+      }
 
-            s = Attribute("FesselEnde");
-            if (!string.IsNullOrEmpty(s))
-            {
-                double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _fesselEnde);
-            }
+      s = Attribute("FesselEnde");
+      if (!string.IsNullOrEmpty(s))
+      {
+        double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _fesselEnde);
+      }
 
-            s = Attribute("Laenge");
-            if (!string.IsNullOrEmpty(s))
-            {
-                double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _laenge);
-            }
+      s = Attribute("Laenge");
+      if (!string.IsNullOrEmpty(s))
+      {
+        double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _laenge);
+      }
 
-            _lokModus = Attribute("LokModus");
+      _lokModus = Attribute("LokModus");
 
-            s = Attribute("Masse");
-            if (!string.IsNullOrEmpty(s))
-            {
-                double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _masse);
-            }
+      s = Attribute("Masse");
+      if (!string.IsNullOrEmpty(s))
+      {
+        double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _masse);
+      }
 
-            s = Attribute("spMax");
-            if (!string.IsNullOrEmpty(s))
-            {
-                double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _spMax);
-            }
-        }
+      s = Attribute("MaxZuladung");
+      if (!string.IsNullOrEmpty(s))
+      {
+        double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _maxzuladung);
+      }
+
+      s = Attribute("spMax");
+      if (!string.IsNullOrEmpty(s))
+      {
+        double.TryParse(s, NumberStyles.Float, Cultures.EnUS, out _spMax);
+      }
+
+      s = Attribute("AnzahlTüren");
+      if (!string.IsNullOrEmpty(s))
+      {
+        _ = int.TryParse(s, out _anzahlTueren);
+      }
+
+      s = Attribute("Luftfederabsperrhaehne");
+      if (!string.IsNullOrEmpty(s))
+      {
+        _ = int.TryParse(s, out _luftfederabsperrhaehne);
+      }
     }
+  }
 }
