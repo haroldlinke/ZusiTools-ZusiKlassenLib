@@ -27,7 +27,10 @@ namespace ZusiKlassenLib.Vehicle
 #pragma warning disable IDE0052
         private static readonly string[] _knownAttribs =
         {
-            "spUmschalt"
+            "spUmschalt",
+            "BremseP",
+            "BremseR",
+            "BremeseRE"
         };
 
         private static readonly string[] _knownElems =

@@ -20,14 +20,14 @@ using ZusiKlassenLib.Common;
 
 namespace ZusiKlassenLib.Vehicle
 {
-    //---------------------------------------------------------------------
-    [Serializable]
-    public abstract class AntriebsmodellElektrisch : Antriebsmodell
-    {
-        #region attributes & elements
+  //---------------------------------------------------------------------
+  [Serializable]
+  public abstract class AntriebsmodellElektrisch : Antriebsmodell
+  {
+    #region attributes & elements
 #pragma warning disable IDE0052
-        private static readonly string[] _knownAttribs =
-        {
+    private static readonly string[] _knownAttribs =
+    {
             "Volt",
             "etaTrafo",
             "GrenzdruckHBL",
@@ -35,55 +35,91 @@ namespace ZusiKlassenLib.Vehicle
             "GrenzwertUeberwacht"
         };
 
-        private static readonly string[] _knownElems =
-        {
+    private static readonly string[] _knownElems =
+    {
             "SoundLuefter"
         };
 #pragma warning restore IDE0052
-        #endregion
+    #endregion
 
-        public AntriebsmodellElektrisch(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
-        { }
-    }
+    public AntriebsmodellElektrisch(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    { }
+  }
 
-    //---------------------------------------------------------------------
-    [Serializable]
-    public class AntriebsmodellElektrischReihenschluss : AntriebsmodellElektrisch
-    {
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class AntriebsmodellElektrischReihenschluss : AntriebsmodellElektrisch
+  {
 #pragma warning disable IDE0052
-        private static readonly string[] _knownElems =
-        { 
+    private static readonly string[] _knownElems =
+    {
             "Reihenschlussmotor"
         };
 #pragma warning restore IDE0052
 
-        public AntriebsmodellElektrischReihenschluss(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
-        { }
+    public AntriebsmodellElektrischReihenschluss(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    { }
 
-        protected override DrivetrainType GetDrivetrainType() => DrivetrainType.ElectricSeriesMotor;
+    protected override DrivetrainType GetDrivetrainType() => DrivetrainType.ElectricSeriesMotor;
 
-        protected override string GetName() => "elektrisch (Reihenschlussmotor)";
-    }
+    protected override string GetName() => "elektrisch (Reihenschlussmotor)";
+  }
 
-    //---------------------------------------------------------------------
-    [Serializable]
-    public class AntriebsmodellElektrischDrehstrom : AntriebsmodellElektrisch
-    {
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class AntriebsmodellElektrischDrehstrom : AntriebsmodellElektrisch
+  {
 #pragma warning disable IDE0052
-        private static readonly string[] _knownElems =
-        {
+
+#pragma warning disable IDE0052
+    private static readonly string[] _knownAttribs =
+    {
+            "HauptschalterVerzoegerungEin",
+            "HauptschalterVerzoegerungZugkraft"
+        };
+
+    private static readonly string[] _knownElems =
+    {
             "Drehstrommotor"
         };
 #pragma warning restore IDE0052
 
-        public AntriebsmodellElektrischDrehstrom(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
-        { }
+    public AntriebsmodellElektrischDrehstrom(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    { }
 
-        protected override DrivetrainType GetDrivetrainType() => DrivetrainType.ElectricThreePhaseMotor;
+    protected override DrivetrainType GetDrivetrainType() => DrivetrainType.ElectricThreePhaseMotor;
 
-        protected override string GetName() => "elektrisch (Drehstrommotor)";
-    }
+    protected override string GetName() => "elektrisch (Drehstrommotor)";
+  }
+
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class AntriebsmodellDieselElektrischDrehstrom : AntriebsmodellElektrisch
+  {
+#pragma warning disable IDE0052
+    private static readonly string[] _knownAttribs =
+    {
+            "HauptschalterVerzoegerungEin",
+            "HauptschalterVerzoegerungZugkraft",
+            "OhneHS"
+        };
+
+    private static readonly string[] _knownElems =
+    {
+            "Drehstrommotor",
+            "Dieselmotor"
+        };
+#pragma warning restore IDE0052
+
+    public AntriebsmodellDieselElektrischDrehstrom(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    { }
+
+    protected override DrivetrainType GetDrivetrainType() => DrivetrainType.DieselElectricThreePhaseMotor;
+
+    protected override string GetName() => "dieselelektrisch (Drehstrommotor)";
+  }
 }

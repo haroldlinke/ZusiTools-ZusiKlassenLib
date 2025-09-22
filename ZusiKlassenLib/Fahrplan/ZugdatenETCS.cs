@@ -14,16 +14,138 @@
  * limitations under the License.
 */
 
+using Sovoma;
+using System.Xml;
 using System.Xml.Linq;
 using ZusiKlassenLib.Common;
+using static System.Windows.Forms.VisualStyles.VisualStyleElement.TextBox;
 
 namespace ZusiKlassenLib.Fahrplan
 {
-    //---------------------------------------------------------------------
-    public class ZugdatenETCS : ZusiGenericObject
+  //---------------------------------------------------------------------
+  public class ZugdatenETCS : ZugdatenLZB80
+  {
+    #region attributes & elements
+#pragma warning disable IDE0052
+    private static readonly string[] _knownAttribs =
     {
-        public ZugdatenETCS(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
-        { }
+            "Zugkategorie",
+            "Achslast",
+            "ETCSLevel",
+            "ETCSModus",
+            "Startsystem",
+            "ETCSLSS",
+            "ETCSCEASchalter",
+            "ETCSPassivschalter"
+        };
+#pragma warning restore IDE0052
+    #endregion
+
+    private readonly IntAttribute _zugkategorie;
+    private readonly IntAttribute _achslast;
+    private readonly IntAttribute _etcsLevel;
+    private readonly IntAttribute _etcsModus;
+    private readonly StringAttribute _startsystem;
+    private readonly IntAttribute _etcsLSS;
+    private readonly IntAttribute _etcsCEASchalter;
+    private readonly IntAttribute _etcsPassivschalter;
+
+    //---------------------------------------------------------------------
+    public int Zugkategorie
+    {
+      get => _zugkategorie;
+      set => _zugkategorie.Value = value;
     }
+
+    //---------------------------------------------------------------------
+    public int Achslast
+    {
+      get => _achslast;
+      set => _achslast.Value = value;
+    }
+    //---------------------------------------------------------------------
+    public int ETCSLevel
+    {
+      get => _etcsLevel;
+      set => _etcsLevel.Value = value;
+    }
+    //---------------------------------------------------------------------
+    public int ETCSModus
+    {
+      get => _etcsModus;
+      set => _etcsModus.Value = value;
+    }
+    //---------------------------------------------------------------------
+    public string Startsystem
+    {
+      get => _startsystem;
+      set => _startsystem.Value = value;
+    }
+    //---------------------------------------------------------------------
+    public int ETCSLSS
+    {
+      get => _etcsLSS;
+      set => _etcsLSS.Value = value;
+    }
+    //---------------------------------------------------------------------
+    public int ETCSCEASchalter
+    {
+      get => _etcsCEASchalter;
+      set => _etcsCEASchalter.Value = value;
+    }
+    //---------------------------------------------------------------------
+    public int ETCSPassivschalter
+    {
+      get => _etcsPassivschalter;
+      set => _etcsPassivschalter.Value = value;
+    }
+
+    //---------------------------------------------------------------------
+    public ZugdatenETCS()
+    { }
+
+    //---------------------------------------------------------------------
+    public ZugdatenETCS(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    {
+      _zugkategorie = new IntAttribute(x, "Zugkategorie");
+      _achslast = new IntAttribute(x, "Achslast");
+      _etcsLevel = new IntAttribute(x, "ETCSLevel");
+      _etcsModus = new IntAttribute(x, "ETCSModus");
+      _startsystem = new StringAttribute(x, "Startsystem");
+      _etcsLSS = new IntAttribute(x, "ETCSLSS");
+      _etcsCEASchalter = new IntAttribute(x, "ETCSCEASchalter");
+      _etcsPassivschalter = new IntAttribute(x, "ETCSPassivschalter");
+
+    }
+
+    //---------------------------------------------------------------------
+    public ZugdatenETCS(IZusiObjectParent parent, ZugdatenETCS source)
+    : base(parent, source)
+    {
+      _zugkategorie = new IntAttribute(source._zugkategorie);
+      _achslast = new IntAttribute(source._achslast);
+      _etcsLevel = new IntAttribute(source._etcsLevel);
+      _etcsModus = new IntAttribute(source._etcsModus);
+      _startsystem = new StringAttribute(source._startsystem);
+      _etcsLSS = new IntAttribute(source._etcsLSS);
+      _etcsCEASchalter = new IntAttribute(source._etcsCEASchalter);
+      _etcsPassivschalter = new IntAttribute(source._etcsPassivschalter);
+    }
+
+    //---------------------------------------------------------------------
+    protected override void SaveAttributes(XmlWriter writer)
+    {
+      base.SaveAttributes(writer);
+
+      _zugkategorie.Write(writer);
+      _achslast.Write(writer);
+      _etcsLevel.Write(writer);
+      _etcsModus.Write(writer);
+      _startsystem.Write(writer);
+      _etcsLSS.Write(writer);
+      _etcsCEASchalter.Write(writer);
+      _etcsPassivschalter.Write(writer);
+    }
+  }
 }

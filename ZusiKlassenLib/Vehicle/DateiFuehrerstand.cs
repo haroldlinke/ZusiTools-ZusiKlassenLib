@@ -17,19 +17,29 @@
 using System;
 using System.Xml.Linq;
 using ZusiKlassenLib.Common;
+//using ZusiKlassenLib.Cab;
 
 namespace ZusiKlassenLib.Vehicle
 {
     //---------------------------------------------------------------------
     [Serializable]
-    public class DateiFuehrerstand : Datei
-    {
-        public DateiFuehrerstand(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
-        { }
+    public class DateiFuehrerstand : Datei //ZusiDocument<DriversCab>
+  {
+    public DateiFuehrerstand(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    { }
 
-        public DateiFuehrerstand(IZusiObjectParent parent, XElement x, string nodeName)
-            : base(parent, x, nodeName)
-        { }
-    }
+    public DateiFuehrerstand(IZusiObjectParent parent, XElement x, string nodeName)
+        : base(parent, x, nodeName)
+    { }
+    //---------------------------------------------------------------------
+    //public DateiFuehrerstand(IZusiObjectParent parent, string path)
+    //    : base(parent, path, null, "Fuehrerstand")
+    //{ }
+
+    ////---------------------------------------------------------------------
+    //public DateiFuehrerstand(DateiFuehrerstand source, string filename)
+    //    : base(source, filename)
+    //{ }
+  }
 }

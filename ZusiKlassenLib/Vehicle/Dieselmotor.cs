@@ -33,13 +33,17 @@ namespace ZusiKlassenLib.Vehicle
             "Startzeit",
             "Stopzeit",
             "nTraegheit",
-            "FuellungsGeregelt"
+            "FuellungsGeregelt",
+            "Vorlaufzeit",
+            "StartAus",
+            "AnlassenNurWennAktiv"
         };
 
         private static readonly string[] _knownElems =
         {
             "eta",
-            "GetrStufen"
+            "GetrStufen",
+            "SoundLuftpresser"
         };
 #pragma warning restore IDE0052
 

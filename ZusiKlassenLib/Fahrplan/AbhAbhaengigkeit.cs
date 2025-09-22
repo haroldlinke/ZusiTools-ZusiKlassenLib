@@ -23,76 +23,84 @@ using ZusiKlassenLib.Common;
 
 namespace ZusiKlassenLib.Fahrplan
 {
-    //---------------------------------------------------------------------
-    [Serializable]
-    public class AbhAbhaengigkeit : ZusiObject
-    {
-        #region attributes & elements
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class AbhAbhaengigkeit : ZusiObject
+  {
+    #region attributes & elements
 #pragma warning disable IDE0052
-        private static readonly string[] _knownAttribs =
-        {
+    private static readonly string[] _knownAttribs =
+    {
             "AbhBedingung",
             "AbhParameter",
             "AbhAndererZug",
-            "AbhOperator"
+            "AbhOperator",
+            "ETCSModus"
         };
 
-        private static readonly string[] _knownElems =
-        {
+    private static readonly string[] _knownElems =
+    {
             "AbhAbhaengigkeit"
         };
 #pragma warning restore IDE0052
-        #endregion
+    #endregion
 
-        private readonly string _abhBedingung;
-        private readonly string _abhParameter;
-        private readonly string _abhAndererZug;
-        private readonly string _abhOperator;
+    private readonly string _abhBedingung;
+    private readonly string _abhParameter;
+    private readonly string _abhAndererZug;
+    private readonly string _abhOperator;
+    private readonly string _etcsModus;
 
-        private readonly List<AbhAbhaengigkeit> _abhaengigkeiten = new();
+    private readonly List<AbhAbhaengigkeit> _abhaengigkeiten = new();
 
-        public AbhAbhaengigkeit(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
+    public AbhAbhaengigkeit(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    {
+      if (x != null)
+      {
+        _abhBedingung = x.GetAttrValue("AbhBedingung", string.Empty);
+        _abhParameter = x.GetAttrValue("AbhParameter", string.Empty);
+        _abhAndererZug = x.GetAttrValue("AbhAndererZug", string.Empty);
+        _abhOperator = x.GetAttrValue("AbhOperator", string.Empty);
+        _etcsModus = x.GetAttrValue("ETCSModus", string.Empty);
+
+        foreach (XElement xx in x.Elements("AbhAbhaengigkeit"))
         {
-            _abhBedingung = x.GetAttrValue("AbhBedingung", string.Empty);
-            _abhParameter = x.GetAttrValue("AbhParameter", string.Empty);
-            _abhAndererZug = x.GetAttrValue("AbhAndererZug", string.Empty);
-            _abhOperator = x.GetAttrValue("AbhOperator", string.Empty);
-
-            foreach (XElement xx in x.Elements("AbhAbhaengigkeit"))
-            {
-                _abhaengigkeiten.Add(new AbhAbhaengigkeit(this, xx));
-            }
+          _abhaengigkeiten.Add(new AbhAbhaengigkeit(this, xx));
         }
-
-        public AbhAbhaengigkeit(IZusiObjectParent parent, AbhAbhaengigkeit source)
-            : base(parent, source)
-        {
-            _abhBedingung = source._abhBedingung;
-            _abhParameter = source._abhParameter;
-            _abhAndererZug = source._abhAndererZug;
-            _abhOperator = source._abhOperator;
-
-            foreach (AbhAbhaengigkeit a in source._abhaengigkeiten)
-            {
-                _abhaengigkeiten.Add(new AbhAbhaengigkeit(this, a));
-            }
-        }
-
-        protected override void SaveAttributes(XmlWriter writer)
-        {
-            base.SaveAttributes(writer);
-
-            writer.WriteAttributeIf(!string.IsNullOrEmpty(_abhBedingung), "AbhBedingung", _abhBedingung);
-            writer.WriteAttributeIf(!string.IsNullOrEmpty(_abhParameter), "AbhParameter", _abhParameter);
-            writer.WriteAttributeIf(!string.IsNullOrEmpty(_abhAndererZug), "AbhAndererZug", _abhAndererZug);
-            writer.WriteAttributeIf(!string.IsNullOrEmpty(_abhOperator), "AbhOperator", _abhOperator);
-        }
-
-        protected override void SaveElements(XmlWriter writer)
-        {
-            base.SaveElements(writer);
-            _abhaengigkeiten.ForEach(a => a.Save(writer));
-        }
+      }
     }
+
+    public AbhAbhaengigkeit(IZusiObjectParent parent, AbhAbhaengigkeit source)
+        : base(parent, source)
+    {
+      _abhBedingung = source._abhBedingung;
+      _abhParameter = source._abhParameter;
+      _abhAndererZug = source._abhAndererZug;
+      _abhOperator = source._abhOperator;
+      _etcsModus = source._etcsModus;
+
+      foreach (AbhAbhaengigkeit a in source._abhaengigkeiten)
+      {
+        _abhaengigkeiten.Add(new AbhAbhaengigkeit(this, a));
+      }
+    }
+
+    protected override void SaveAttributes(XmlWriter writer)
+    {
+      base.SaveAttributes(writer);
+
+      writer.WriteAttributeIf(!string.IsNullOrEmpty(_abhBedingung), "AbhBedingung", _abhBedingung);
+      writer.WriteAttributeIf(!string.IsNullOrEmpty(_abhParameter), "AbhParameter", _abhParameter);
+      writer.WriteAttributeIf(!string.IsNullOrEmpty(_abhAndererZug), "AbhAndererZug", _abhAndererZug);
+      writer.WriteAttributeIf(!string.IsNullOrEmpty(_abhOperator), "AbhOperator", _abhOperator);
+      writer.WriteAttributeIf(!string.IsNullOrEmpty(_abhOperator), "ETCSModus", _etcsModus);
+    }
+
+    protected override void SaveElements(XmlWriter writer)
+    {
+      base.SaveElements(writer);
+      _abhaengigkeiten.ForEach(a => a.Save(writer));
+    }
+  }
 }

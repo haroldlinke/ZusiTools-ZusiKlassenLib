@@ -30,7 +30,8 @@ namespace ZusiKlassenLib.Buchfahrplan
         {
             "FplEintrag",
             "FplNameText",
-            "FplWichtigkeit"
+            "FplWichtigkeit",
+            "FplOriginaltext"
         };
 #pragma warning restore IDE0052
         #endregion

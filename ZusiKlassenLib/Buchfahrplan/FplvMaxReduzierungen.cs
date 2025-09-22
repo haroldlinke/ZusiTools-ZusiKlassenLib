@@ -23,9 +23,13 @@ namespace ZusiKlassenLib.Buchfahrplan
     [Serializable]
     public class FplvMaxReduzierungen : ZusiGenericObject
     {
-        #region attributes & elements
+    #region attributes & elements
 #pragma warning disable IDE0052
-        private static readonly string[] _knownElems =
+    private static readonly string[] _knownAttribs =
+        {
+            "FplvMax",
+        };
+    private static readonly string[] _knownElems =
         {
             "Ereignis"
         };

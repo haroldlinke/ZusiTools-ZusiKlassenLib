@@ -10,128 +10,148 @@ using System.Threading;
 
 namespace ZusiKlassenLib.TimeTable
 {
-    public static class TimeTables
+  public static class TimeTables
+  {
+    private static readonly ILog Log = LogManager.GetLogger(typeof(TimeTables));
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct FileData
     {
-        private static readonly ILog Log = LogManager.GetLogger(typeof(TimeTables));
+      [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)]
+      public string RelativePath;
+      public long Size;
+      public DateTime LastWriteTime;
+    }
 
-        [StructLayout(LayoutKind.Sequential)]
-        private struct FileData
+    private static readonly List<string> _blacklist = new()
         {
-            [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 256)]
-            public string RelativePath;
-            public long Size;
-            public DateTime LastWriteTime;
-        }
-
-        private static readonly List<string> _blacklist = new()
-        {
-            "_Docu",
+            //"_Docu",
             @"Deutschland\Infrastrukturdaten"
         };
 
-        //---------------------------------------------------------------------
-        public static List<TimeTable> EnumerateTimeTables(string[] excludeFolders, CancellationToken cancellationToken)
+    private static List<string> _dataPathcovered = new()
         {
-            List<TimeTable> result = new();
+            //"_Docu"
+        };
 
-            if (excludeFolders != null && excludeFolders.Length > 0)
-            {
-                _blacklist.AddRange(excludeFolders);
-            }
+    //---------------------------------------------------------------------
+    public static List<TimeTable> EnumerateTimeTables(string[] excludeFolders, CancellationToken cancellationToken)
+    {
+      List<TimeTable> result = new();
 
-            foreach (string dataPath in Zusi.DataPath)
-            {
-                if (string.IsNullOrEmpty(dataPath))
-                    continue;
+      if (excludeFolders != null && excludeFolders.Length > 0)
+      {
+        _blacklist.AddRange(excludeFolders);
+      }
 
-                string path = dataPath + @"Timetables\";
-                if (Directory.Exists(path))
-                {
-#if NET48
-                    foreach (string s in Directory.EnumerateFiles(path, "*.fpn", SearchOption.AllDirectories).Where((s, b) => !IsBlacklisted(s.Substring(path.Length))))
-#else
-                    foreach (string s in Directory.EnumerateFiles(path, "*.fpn", SearchOption.AllDirectories).Where((s, b) => !IsBlacklisted(s[path.Length..])))
-#endif
-                    {
-                        try
-                        {
-                            TimeTableFile ttf = new(s);
-                            ttf.Parse();
-                            result.Add(ttf.Root);
-                        }
-                        catch (Exception ex)
-                        {
-#if NET472_OR_GREATER
-                            Log.ErrorFormat("Couldn't read time table file: {0}{1} {2}", s.Substring(path.Length), Environment.NewLine, ex.ToString());
-#else
-                            Log.ErrorFormat("Couldn't read time table file: {0}{1} {2}", s[path.Length..], Environment.NewLine, ex.ToString());
-#endif
-                        }
-                        if (cancellationToken.IsCancellationRequested)
-                        {
-                            return null;
-                        }
-                    }
-                }
-            }
+      // Definiere die gewünschte Reihenfolge
+      DataPathType[] Pathorder = new DataPathType[]
+      {
+            DataPathType.DataDir,
+            DataPathType.DataDirProf,
+            DataPathType.Official,
+            DataPathType.OfficialProf
+      };
 
-            return result;
-        }
+      // Schleife durch die Werte in der definierten Reihenfolge
+      foreach (var dataPathType in Pathorder)
+      //foreach (string dataPath in Zusi.DataPath)
+      {
+        string dataPath = Zusi.DataPath[dataPathType];
+        if (string.IsNullOrEmpty(dataPath))
+          continue;
 
-        //---------------------------------------------------------------------
-        public static string GetHash(params string[] excludeFolders)
+        string path = dataPath + @"Timetables\";
+        if (Directory.Exists(path))
         {
-            if (excludeFolders != null && excludeFolders.Length > 0)
+          foreach (string s in Directory.EnumerateFiles(path, "*.fpn", SearchOption.AllDirectories).Where((s, b) => !IgnoreDataPath(s[path.Length..])))
+          {
+            try
             {
-                _blacklist.AddRange(excludeFolders);
+              TimeTableFile ttf = new(s);
+              ttf.Parse();
+              result.Add(ttf.Root);
+              _dataPathcovered.Add(s[path.Length..]);
             }
-
-            using MemoryStream ms = new(4096 * 1024);
-            foreach (string dataPath in Zusi.DataPath)
+            catch (Exception ex)
             {
-                if (string.IsNullOrEmpty(dataPath))
-                    continue;
-
-                string path = dataPath + @"Timetables\";
-                if (Directory.Exists(path))
-                {
-#if NET48
-                    foreach (string file in Directory.GetFiles(path, "*", SearchOption.AllDirectories).Where((s, b) => !IsBlacklisted(s.Substring(path.Length))))
-#else
-                    foreach (string file in Directory.GetFiles(path, "*", SearchOption.AllDirectories).Where((s, b) => !IsBlacklisted(s[path.Length..])))
-#endif
-                    {
-                        FileInfo fi = new(file);
-                        FileData fd = default;
-#if NET48
-                        fd.RelativePath = file.Substring(path.Length).ToLower();
-#else
-                        fd.RelativePath = file[path.Length..].ToLower();
-#endif
-                        fd.Size = fi.Length;
-                        fd.LastWriteTime = fi.LastWriteTime;
-                        byte[] contentBytes = fd.GetBytes();
-                        ms.Write(contentBytes, 0, contentBytes.Length);
-                    }
-                }
+              Log.ErrorFormat("Couldn't read time table file: {0}{1} {2}", s[path.Length..], Environment.NewLine, ex.ToString());
             }
-
-            ms.Seek(0, SeekOrigin.Begin);
-            using MD5 md5 = MD5.Create();
-            byte[] hash = md5.ComputeHash(ms);
-            return Convert.ToBase64String(hash);
+            if (cancellationToken.IsCancellationRequested)
+            {
+              return null;
+            }
+          }
         }
+      }
 
-        //---------------------------------------------------------------------
-        private static bool IsBlacklisted(string dir)
-        {
-            foreach (string s in _blacklist)
-            {
-                if (dir.StartsWith(s, true, System.Globalization.CultureInfo.CurrentCulture))
-                    return true;
-            }
-
-            return false;
-        }
+      return result;
     }
+
+    //---------------------------------------------------------------------
+    public static string GetHash(params string[] excludeFolders)
+    {
+      if (excludeFolders != null && excludeFolders.Length > 0)
+      {
+        _blacklist.AddRange(excludeFolders);
+      }
+
+      using MemoryStream ms = new(4096 * 1024);
+      foreach (string dataPath in Zusi.DataPath)
+      {
+        if (string.IsNullOrEmpty(dataPath))
+          continue;
+
+        string path = dataPath + @"Timetables\";
+        if (Directory.Exists(path))
+        {
+
+          foreach (string file in Directory.GetFiles(path, "*", SearchOption.AllDirectories).Where((s, b) => !IsBlacklisted(s[path.Length..])))
+          {
+            FileInfo fi = new(file);
+            FileData fd = default;
+            fd.RelativePath = file[path.Length..].ToLower();
+            fd.Size = fi.Length;
+            fd.LastWriteTime = fi.LastWriteTime;
+            byte[] contentBytes = fd.GetBytes();
+            ms.Write(contentBytes, 0, contentBytes.Length);
+          }
+        }
+      }
+
+      ms.Seek(0, SeekOrigin.Begin);
+      using MD5 md5 = MD5.Create();
+      byte[] hash = md5.ComputeHash(ms);
+      return Convert.ToBase64String(hash);
+    }
+
+    //---------------------------------------------------------------------
+    private static bool IsBlacklisted(string dir)
+    {
+      foreach (string s in _blacklist)
+      {
+        if (dir.StartsWith(s, true, System.Globalization.CultureInfo.CurrentCulture))
+          return true;
+      }
+
+      return false;
+    }
+
+    //---------------------------------------------------------------------
+    private static bool IgnoreDataPath(string dir)
+    {
+      foreach (string s in _blacklist)
+      {
+        if (dir.StartsWith(s, true, System.Globalization.CultureInfo.CurrentCulture))
+          return true;
+      }
+      foreach (string s in _dataPathcovered)
+      {
+        if (dir.StartsWith(s, true, System.Globalization.CultureInfo.CurrentCulture))
+          return true;
+      }
+
+      return false;
+    }
+  }
 }

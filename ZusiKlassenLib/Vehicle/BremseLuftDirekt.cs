@@ -30,7 +30,10 @@ namespace ZusiKlassenLib.Vehicle
             "Haltebremse",
             "HaltebremseAFB",
             "HaltebremseDruck",
-            "HaltebremseLoestOhneZugkraft"
+            "HaltebremseLoestOhneZugkraft",
+            "MaxDruck",
+            "GeschwLoesen",
+            "GeschwAnlegen"
         };
 #pragma warning restore IDE0052
 

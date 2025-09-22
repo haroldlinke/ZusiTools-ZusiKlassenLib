@@ -30,9 +30,16 @@ namespace ZusiKlassenLib.Vehicle
             "Bremswiderstand",
             "Fremderregt"
         };
+
+    private static readonly string[] _knownElems =
+        {
+            "BremsePE",
+            "BremseRE",
+            "BremseE160"
+        };
 #pragma warning restore IDE0052
 
-        public DynbremseElektrReihenschluss(IZusiObjectParent parent, XElement x)
+    public DynbremseElektrReihenschluss(IZusiObjectParent parent, XElement x)
             : base(parent, x)
         { }
     }

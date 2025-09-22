@@ -26,7 +26,13 @@ namespace ZusiKlassenLib.Vehicle
     {
         public override bool IsKlotzBremse => true;
 
-        public Bremse_KE_Tm(IZusiObjectParent parent, XElement x)
+#pragma warning disable IDE0052
+    private static readonly string[] _knownAttribs =
+    {
+            "Nachbremsfunktion"
+        };
+
+    public Bremse_KE_Tm(IZusiObjectParent parent, XElement x)
             : base(parent, x)
         { }
     }

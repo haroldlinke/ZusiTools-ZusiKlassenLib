@@ -17,6 +17,7 @@
 using Sovoma;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
@@ -25,13 +26,13 @@ using ZusiKlassenLib.Vehicle;
 
 namespace ZusiKlassenLib.Fahrplan
 {
-    //---------------------------------------------------------------------
-    [Serializable]
-    public class FahrzeugVarianten : ZusiObject, ITrainAssembly
-    {
+  //---------------------------------------------------------------------
+  [Serializable]
+  public class FahrzeugVarianten : ZusiObject, ITrainAssembly
+  {
 #pragma warning disable IDE0052
-        private static readonly string[] _knownAttribs =
-        {
+    private static readonly string[] _knownAttribs =
+    {
             "Bezeichnung",
             "ZufallsWert",
             "PerZufallUebernehmen",
@@ -39,178 +40,208 @@ namespace ZusiKlassenLib.Fahrplan
             "spZugNiedriger"
         };
 
-        private static readonly string[] _knownElems =
-        {
+    private static readonly string[] _knownElems =
+    {
             "FahrzeugInfo",
-            "FahrzeugVarianten"
+            "FahrzeugVarianten",
+            "Datei"
         };
 #pragma warning restore IDE0052
 
-        private readonly string _bezeichnung;
-        private readonly float _zufallsWert;
-        private readonly bool _perZufallUebernehmen;
-        private readonly int _fzgPosition;
-        private readonly double _spZugNiedriger;
+    private readonly string _bezeichnung;
+    private readonly float _zufallsWert;
+    private readonly bool _perZufallUebernehmen;
+    private readonly int _fzgPosition;
+    private readonly double _spZugNiedriger;
 
-        private readonly List<FahrzeugVarianten> _gruppen = new();
-        private readonly List<FahrzeugInfo> _fahrzeuge = new();
+    private readonly List<FahrzeugVarianten> _gruppen = new();
+    private readonly List<FahrzeugInfo> _fahrzeuge = new();
+    //private string _datei;
+    private Datei _datei;
 
-        public int FzgPosition => _fzgPosition;
+    public int FzgPosition => _fzgPosition;
 
-        public List<FahrzeugVarianten> FahrzeugGruppen => _gruppen;
+    public List<FahrzeugVarianten> FahrzeugGruppen => _gruppen;
 
-        public List<FahrzeugInfo> Fahrzeuge => _fahrzeuge;
+    public List<FahrzeugInfo> Fahrzeuge => _fahrzeuge;
 
-        public bool PerZufallUebernehmen => _perZufallUebernehmen;
-        public double SpZugNiedriger => _spZugNiedriger;
+    //public string Datei => _datei;
+   
+    public Datei Datei { get { return _datei; } }
 
-        public FahrzeugVarianten(IZusiObjectParent parent, XElement x)
-            : base(parent, x)
-        {
-            _bezeichnung = x.GetAttrValue("Bezeichnung", "");
-            _zufallsWert = GetAttrValueFloat(x, "ZufallsWert", 0.0f);
-            _perZufallUebernehmen = x.GetAttrValue("PerZufallUebernehmen", false);
-            _fzgPosition = x.GetAttrValue("FzgPosition", 0);
-            _spZugNiedriger = GetAttrValueDouble(x, "spZugNiedriger", 0.0);
+    public bool PerZufallUebernehmen => _perZufallUebernehmen;
+    public double SpZugNiedriger => _spZugNiedriger;
 
-            foreach (XElement xfv in x.Elements("FahrzeugVarianten"))
-            {
-                _gruppen.Add(new FahrzeugVarianten(this, xfv));
-            }
+    public FahrzeugVarianten(IZusiObjectParent parent, XElement x)
+        : base(parent, x)
+    {
+      _bezeichnung = x.GetAttrValue("Bezeichnung", "");
+      _zufallsWert = GetAttrValueFloat(x, "ZufallsWert", 0.0f);
+      _perZufallUebernehmen = x.GetAttrValue("PerZufallUebernehmen", false);
+      _fzgPosition = x.GetAttrValue("FzgPosition", 0);
+      _spZugNiedriger = GetAttrValueDouble(x, "spZugNiedriger", 0.0);
 
-            foreach (XElement xfi in x.Elements("FahrzeugInfo"))
-            {
-                _fahrzeuge.Add(new FahrzeugInfo(this, xfi));
-            }
-        }
+      foreach (XElement xfv in x.Elements("FahrzeugVarianten"))
+      {
+        _gruppen.Add(new FahrzeugVarianten(this, xfv));
+      }
 
-        public FahrzeugVarianten(IZusiObjectParent parent, FahrzeugVarianten source)
-            : base(parent, source)
-        {
-            _bezeichnung = source._bezeichnung;
-            _zufallsWert = source._zufallsWert;
-            _perZufallUebernehmen = source._perZufallUebernehmen;
-            _fzgPosition = source._fzgPosition;
-            _spZugNiedriger = source._spZugNiedriger;
+      foreach (XElement xfi in x.Elements("FahrzeugInfo"))
+      {
+        _fahrzeuge.Add(new FahrzeugInfo(this, xfi));
+      }
 
-            foreach (FahrzeugVarianten fv in source._gruppen)
-            {
-                _gruppen.Add(new FahrzeugVarianten(this, fv));
-            }
+      //_datei = (string)x.Element("Datei");
+      _datei = x.GetOptionalElement(this, "Datei", (p, c) => new Datei((ZusiObject)p, c));
 
-            foreach (FahrzeugInfo fi in source._fahrzeuge)
-            {
-                _fahrzeuge.Add(new FahrzeugInfo(this, fi));
-            }
-        }
-
-        public FahrzeugVarianten(IZusiObjectParent parent, FahrzeugVarianten source, ZugReihung reihung)
-            : base(parent, source)
-        {
-            _bezeichnung = source._bezeichnung;
-            _zufallsWert = source._zufallsWert;
-            _perZufallUebernehmen = source._perZufallUebernehmen;
-            _fzgPosition = source._fzgPosition;
-            _spZugNiedriger = source._spZugNiedriger;
-
-            LinkedListNode<FahrzeugInfo> node = reihung.First;
-            while (node != null)
-            {
-                _fahrzeuge.Add(node.Value);
-                node = node.Next;
-            }
-        }
-
-        public void BuildTrain(LinkedList<FahrzeugInfo> zugReihung)
-        {
-            List<ITrainAssembly> tmp = new();
-            _fahrzeuge.ForEach(f => tmp.Add(f));
-            _gruppen.ForEach(g => tmp.Insert(g.FzgPosition, g));
-            if (_perZufallUebernehmen)
-            {
-                ITrainAssembly ita = tmp[Randomizer.Next(tmp.Count - 1)];
-                ita.BuildTrain(zugReihung);
-            }
-            else
-            {
-                tmp.ForEach(t => t.BuildTrain(zugReihung));
-            }
-        }
-
-        public void CollectVehicles(List<ITrainAssembly> vehicles)
-        {
-            List<ITrainAssembly> tmp = new();
-            _fahrzeuge.ForEach(f => tmp.Add(f));
-            _gruppen.ForEach(g => tmp.Insert(g.FzgPosition, g));
-            vehicles.AddRange(tmp);
-        }
-
-        public bool ContainsVehicle(IEnumerable<FahrzeugVariante> variants)
-        {
-            foreach (FahrzeugVariante fv in variants)
-            {
-                if (ContainsVehicle(fv.BR, fv.IDHaupt, fv.IDNeben))
-                    return true;
-            }
-
-            return false;
-        }
-
-        public bool ContainsVehicle(string vclass, int idMajor = -1, int idMinor = -1)
-        {
-            foreach (FahrzeugInfo fi in _fahrzeuge)
-            {
-                if (fi.Fahrzeug != null)
-                {
-                    var x = fi.Fahrzeug.Varianten.Where(v => v.BR == vclass && (idMajor == -1 || (v.IDHaupt == idMajor && v.IDNeben == idMinor)));
-                    if (x.Any())
-                        return true;
-                }
-            };
-
-            foreach (FahrzeugVarianten fv in _gruppen)
-            {
-                if (fv.ContainsVehicle(vclass, idMajor, idMinor))
-                    return true;
-            }
-
-            return false;
-        }
-
-        public bool HasDecoVehicle()
-        {
-            foreach (FahrzeugInfo fi in _fahrzeuge)
-            {
-                if (fi.Fahrzeug != null && fi.Fahrzeug.Varianten.Where(v => v.Dekozug).Any())
-                    return true;
-            };
-
-            foreach (FahrzeugVarianten fv in _gruppen)
-            {
-                if (fv.HasDecoVehicle())
-                    return true;
-            }
-
-            return false;
-        }
-
-        protected override void SaveAttributes(XmlWriter writer)
-        {
-            base.SaveAttributes(writer);
-
-            writer.WriteAttributeStringIfNotEmpty("Bezeichnung", _bezeichnung);
-            writer.WriteAttributeFloatIf(_zufallsWert != 0, "ZufallsWert", _zufallsWert, -1);
-            writer.WriteAttributeIf(_perZufallUebernehmen, "PerZufallUebernehmen", _perZufallUebernehmen ? 1 : 0);
-            writer.WriteAttributeIf(_fzgPosition != 0, "FzgPosition", _fzgPosition);
-            writer.WriteAttributeDoubleIf(_spZugNiedriger > 0, "spZugNiedriger", _spZugNiedriger, 4);
-        }
-
-        protected override void SaveElements(XmlWriter writer)
-        {
-            base.SaveElements(writer);
-
-            _gruppen.ForEach(v => v.Save(writer));
-            _fahrzeuge.ForEach(f => f.Save(writer));
-        }
     }
+
+    public FahrzeugVarianten(IZusiObjectParent parent, FahrzeugVarianten source)
+        : base(parent, source)
+    {
+      _bezeichnung = source._bezeichnung;
+      _zufallsWert = source._zufallsWert;
+      _perZufallUebernehmen = source._perZufallUebernehmen;
+      _fzgPosition = source._fzgPosition;
+      _spZugNiedriger = source._spZugNiedriger;
+      _datei = source._datei;
+
+      foreach (FahrzeugVarianten fv in source._gruppen)
+      {
+        _gruppen.Add(new FahrzeugVarianten(this, fv));
+      }
+
+      foreach (FahrzeugInfo fi in source._fahrzeuge)
+      {
+        _fahrzeuge.Add(new FahrzeugInfo(this, fi));
+      }
+      _datei = source._datei;
+    }
+
+    public FahrzeugVarianten(IZusiObjectParent parent, FahrzeugVarianten source, ZugReihung reihung)
+        : base(parent, source)
+    {
+      _bezeichnung = source._bezeichnung;
+      _zufallsWert = source._zufallsWert;
+      _perZufallUebernehmen = source._perZufallUebernehmen;
+      _fzgPosition = source._fzgPosition;
+      _spZugNiedriger = source._spZugNiedriger;
+      _datei = source._datei;
+
+      LinkedListNode<FahrzeugInfo> node = reihung.First;
+      while (node != null)
+      {
+        _fahrzeuge.Add(node.Value);
+        node = node.Next;
+      }
+    }
+
+    public void BuildTrain(LinkedList<FahrzeugInfo> zugReihung)
+    {
+      List<ITrainAssembly> tmp = new();
+      _fahrzeuge.ForEach(f => tmp.Add(f));
+      try
+      {
+        _gruppen.ForEach(g => tmp.Insert(g.FzgPosition, g));
+      }
+      catch // FahrzeugPosition falsch, außerhalb der Liste
+      {
+        _gruppen.ForEach(g => tmp.Insert(0, g));
+      }
+
+      if (_perZufallUebernehmen)
+      {
+        ITrainAssembly ita = tmp[Randomizer.Next(tmp.Count - 1)];
+        ita.BuildTrain(zugReihung);
+      }
+      else
+      {
+        tmp.ForEach(t => t.BuildTrain(zugReihung));
+      }
+    }
+
+    public void CollectVehicles(List<ITrainAssembly> vehicles)
+    {
+      List<ITrainAssembly> tmp = new();
+      _fahrzeuge.ForEach(f => tmp.Add(f));
+      try
+      {
+        _gruppen.ForEach(g => tmp.Insert(g.FzgPosition, g));
+      }
+      catch // FahrzeugPosition falsch, außerhalb der Liste
+      {
+        _gruppen.ForEach(g => tmp.Insert(0, g));
+      }
+      vehicles.AddRange(tmp);
+    }
+
+    public bool ContainsVehicle(IEnumerable<FahrzeugVariante> variants)
+    {
+      foreach (FahrzeugVariante fv in variants)
+      {
+        if (ContainsVehicle(fv.BR, fv.IDHaupt, fv.IDNeben))
+          return true;
+      }
+
+      return false;
+    }
+
+    public bool ContainsVehicle(string vclass, int idMajor = -1, int idMinor = -1)
+    {
+      foreach (FahrzeugInfo fi in _fahrzeuge)
+      {
+        if (fi.Fahrzeug != null)
+        {
+          var x = fi.Fahrzeug.Varianten.Where(v => v.BR == vclass && (idMajor == -1 || (v.IDHaupt == idMajor && v.IDNeben == idMinor)));
+          if (x.Any())
+            return true;
+        }
+      };
+
+      foreach (FahrzeugVarianten fv in _gruppen)
+      {
+        if (fv.ContainsVehicle(vclass, idMajor, idMinor))
+          return true;
+      }
+
+      return false;
+    }
+
+    public bool HasDecoVehicle()
+    {
+      foreach (FahrzeugInfo fi in _fahrzeuge)
+      {
+        if (fi.Fahrzeug != null && fi.Fahrzeug.Varianten.Where(v => v.Dekozug).Any())
+          return true;
+      };
+
+      foreach (FahrzeugVarianten fv in _gruppen)
+      {
+        if (fv.HasDecoVehicle())
+          return true;
+      }
+
+      return false;
+    }
+
+    protected override void SaveAttributes(XmlWriter writer)
+    {
+      base.SaveAttributes(writer);
+
+      writer.WriteAttributeStringIfNotEmpty("Bezeichnung", _bezeichnung);
+      writer.WriteAttributeFloatIf(_zufallsWert != 0, "ZufallsWert", _zufallsWert, -1);
+      writer.WriteAttributeIf(_perZufallUebernehmen, "PerZufallUebernehmen", _perZufallUebernehmen ? 1 : 0);
+      writer.WriteAttributeIf(_fzgPosition != 0, "FzgPosition", _fzgPosition);
+      writer.WriteAttributeDoubleIf(_spZugNiedriger > 0, "spZugNiedriger", _spZugNiedriger, 4);
+    }
+
+    protected override void SaveElements(XmlWriter writer)
+    {
+      base.SaveElements(writer);
+
+      _gruppen.ForEach(v => v.Save(writer));
+      _fahrzeuge.ForEach(f => f.Save(writer));
+      _datei?.Save(writer);
+    }
+  }
 }

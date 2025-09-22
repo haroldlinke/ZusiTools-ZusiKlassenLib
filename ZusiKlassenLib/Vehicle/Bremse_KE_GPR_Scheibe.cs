@@ -27,11 +27,17 @@ namespace ZusiKlassenLib.Vehicle
 #pragma warning disable IDE0052
         private static readonly string[] _knownAttribs =
         {
-            "AutomLastabh"
+            "AutomLastabh",
+            "Kennung_BremsgewichtInfoMax"
+        };
+
+    private static readonly string[] _knownElems =
+        {
+            "BremseRrot"
         };
 #pragma warning restore IDE0052
 
-        public override bool IsScheibenBremse => true;
+    public override bool IsScheibenBremse => true;
 
         public Bremse_KE_GPR_Scheibe(IZusiObjectParent parent, XElement x)
             : base(parent, x)

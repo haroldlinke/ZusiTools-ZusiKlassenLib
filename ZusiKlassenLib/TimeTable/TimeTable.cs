@@ -117,7 +117,13 @@ namespace ZusiKlassenLib.TimeTable
         private readonly List<StrModul> _strModules = new();
         [NonSerialized]
         private UTM _utm;
-        [NonSerialized]
+        private LaPDF _laPDF;
+    private StrebuPDF _strebuPDF;
+    private ErsatzfahrplaenePDF _ersatzfahrplaenePDF;
+
+
+
+    [NonSerialized]
         private readonly string _name;
         private readonly bool _referencedSchedules;
         private readonly bool _chaosVorschlagen;
@@ -157,7 +163,25 @@ namespace ZusiKlassenLib.TimeTable
             set => SetValue(ref _utm, value);
         }
 
-        public string Name => _name;
+    public LaPDF LaPDF
+    {
+      get => _laPDF;
+      set => SetValue(ref _laPDF, value);
+    }
+
+    public StrebuPDF StrebuPDF
+    {
+      get => _strebuPDF;
+      set => SetValue(ref _strebuPDF, value);
+    }
+
+    public ErsatzfahrplaenePDF ErsatzfahrplaenePDF
+    {
+      get => _ersatzfahrplaenePDF;
+      set => SetValue(ref _ersatzfahrplaenePDF, value);
+    }
+
+    public string Name => _name;
 
         public bool HasIntegratedSchedules => !_referencedSchedules;
 
@@ -201,7 +225,15 @@ namespace ZusiKlassenLib.TimeTable
 
             _utm = x.GetOptionalElement(this, "UTM", (p, c) => new UTM((ZusiObject)p, c));
 
-            _name = Path.GetFileNameWithoutExtension(parent.Filename).Replace('_', ' ');
+      _laPDF = x.GetOptionalElement(this, "LaPDF", (p, c) => new LaPDF((ZusiObject)p, c));
+
+      _strebuPDF = x.GetOptionalElement(this, "StrebuPDF", (p, c) => new StrebuPDF((ZusiObject)p, c));
+
+      _ersatzfahrplaenePDF = x.GetOptionalElement(this, "ErsatzfahrplaenePDF", (p, c) => new ErsatzfahrplaenePDF((ZusiObject)p, c));
+
+
+
+      _name = Path.GetFileNameWithoutExtension(parent.Filename).Replace('_', ' ');
         }
 
         //---------------------------------------------------------------------
@@ -216,7 +248,10 @@ namespace ZusiKlassenLib.TimeTable
             _begruessungsdatei = source._begruessungsdatei;
             _utm = source._utm;
             _name = source._name;
-            _referencedSchedules = source._referencedSchedules;
+      _laPDF = source._laPDF;
+      _strebuPDF = source._strebuPDF;
+      _ersatzfahrplaenePDF = source._ersatzfahrplaenePDF;
+      _referencedSchedules = source._referencedSchedules;
             _chaosVorschlagen = source._chaosVorschlagen;
             _chaosVorschlag = source._chaosVorschlag;
 
@@ -288,7 +323,10 @@ namespace ZusiKlassenLib.TimeTable
             }
             _strModules.ForEach(s => s.Save(writer));
             _utm?.Save(writer);
-        }
+      _laPDF?.Save(writer);
+      _strebuPDF?.Save(writer);
+      _ersatzfahrplaenePDF?.Save(writer);
+    }
 
         //---------------------------------------------------------------------
         private void SetValue<T>(ref T obj, T value)

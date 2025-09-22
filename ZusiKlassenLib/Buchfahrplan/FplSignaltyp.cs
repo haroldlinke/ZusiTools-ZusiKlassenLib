@@ -29,7 +29,8 @@ namespace ZusiKlassenLib.Buchfahrplan
         private static readonly string[] _knownAttribs =
         {
             "FplSignaltypNr",
-            "FplHilfssignal"
+            "FplHilfssignal",
+            "FahrstrStrecke"
         };
 #pragma warning restore IDE0052
         #endregion

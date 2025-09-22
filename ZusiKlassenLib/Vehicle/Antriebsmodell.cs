@@ -26,7 +26,8 @@ namespace ZusiKlassenLib.Vehicle
         Simple,
         DieselHydraulic,
         ElectricSeriesMotor,
-        ElectricThreePhaseMotor
+        ElectricThreePhaseMotor,
+        DieselElectricThreePhaseMotor
     }
 
     public interface IDrivetrain
