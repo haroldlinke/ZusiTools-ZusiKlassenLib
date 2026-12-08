@@ -328,5 +328,6 @@ namespace ZusiKlassenLib
   // 6.5.1
   // Attribute 'FplBremsstellungTextvorgabe' of node 'Buchfahrplan'
 
-
+  // 8.0.13
+  // concurrency problem in VehicleCache fixed
 }

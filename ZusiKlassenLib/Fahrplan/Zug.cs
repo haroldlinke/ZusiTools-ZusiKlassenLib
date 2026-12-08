@@ -99,7 +99,7 @@ namespace ZusiKlassenLib.Fahrplan
 
     private readonly float _apBeschl;
     private bool _decoTrain;
-    private readonly double _startSpeed;
+    private double _startSpeed; // **HLI allow to write startspeed
     private readonly TrainType _trainType = TrainType.Freight;
     private readonly string _buchfahrplanDll;
     private readonly string _gattung;
@@ -161,11 +161,24 @@ namespace ZusiKlassenLib.Fahrplan
     public int MinBremshundertstel => _mbrh;
     public int FplMasse => _fplmasse;
     public int FplZugLaenge => _fplzuglaenge;
+    public string LODZug => _lodZug;
     public int EnergieVorgabe => _energieVorgabe;
     public string TuerSystemBezeichner => _tuersystembezeichner;
     public string Nummer => _nummer;
     public DateTime? StartTime => GetStartTime();
-    public double StartSpeed => _startSpeed;
+    //public double StartSpeed => _startSpeed; **HLI added get and set methods
+    
+    public double StartSpeed
+    {
+      get => _startSpeed;
+      set
+      {
+        _startSpeed = value;
+        RaisePropertyChanged(nameof(StartSpeed));
+      }
+    }
+
+
     public TrainType Type => _trainType;
     public string Zuglauf => _zuglauf;
     public bool AufgleisenRegisterpruefen => _aufgleisenregisterpruefen;

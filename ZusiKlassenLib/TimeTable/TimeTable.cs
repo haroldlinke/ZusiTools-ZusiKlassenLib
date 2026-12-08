@@ -304,7 +304,7 @@ namespace ZusiKlassenLib.TimeTable
             writer.WriteAttributeIf(!string.IsNullOrEmpty(_zeitModus), "Zeitmodus", _zeitModus);
             writer.WriteAttributeIf(_referencedSchedules, "trnDateien", 1);
             writer.WriteAttributeIf(_chaosVorschlagen, "ChaosVorschlagen", 1);
-            writer.WriteAttributeFloatIf(!float.IsNaN(_chaosVorschlag), "ChaosVorschlag", _chaosVorschlag, 2);
+            writer.WriteAttributeFloatIf(!float.IsNaN(_chaosVorschlag), "ChaosVorschlag", _chaosVorschlag, 3);
         }
 
         //---------------------------------------------------------------------

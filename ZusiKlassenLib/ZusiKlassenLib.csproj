@@ -3,7 +3,7 @@
 	<PropertyGroup>
 		<TargetFrameworks>net6.0-windows;net8.0-windows</TargetFrameworks>
 		<UseWPF>true</UseWPF>
-		<Version>8.0.9</Version>
+		<Version>8.0.16</Version>
 		<Authors>Holger Maaß, Harold Linke</Authors>
 		<Description>Bibliothek für Zugriff auf Zusi-XML-Objekte</Description>
 		<Copyright>Copyright © 2016-2025 Holger Maaß, Harold Linke</Copyright>

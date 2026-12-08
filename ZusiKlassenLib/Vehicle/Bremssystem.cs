@@ -64,7 +64,8 @@ namespace ZusiKlassenLib.Vehicle
             "AnzahlAchsen",
             "Bremsbauart",
             "Loesezugtyp",
-            "Umstellgewicht"
+            "Umstellgewicht",
+            "AnzahlAbsperrhaehne"
         };
 
     //---------------------------------------------------------------------
@@ -92,6 +93,7 @@ namespace ZusiKlassenLib.Vehicle
     private readonly string _hBLAnschluss;
     private readonly int _loesezugtyp;
     private readonly int _umstellgewicht;
+    private readonly int _anzahlAbsperrhaehne;
     private readonly Bremsbauart _brakeModel;
 
     private readonly BremsenKennungV _bremsenKennungV;
@@ -117,6 +119,7 @@ namespace ZusiKlassenLib.Vehicle
     public int CountAxles => _nAxles;
     public int Loesezugtyp => _loesezugtyp;
     public int Umstellgewicht => _umstellgewicht;
+    public int AnzahlAbsperrhaehne => _anzahlAbsperrhaehne;
 
     public virtual bool IsEinloesig => false;
     public virtual bool IsKlotzBremse => false;
@@ -149,7 +152,7 @@ namespace ZusiKlassenLib.Vehicle
       _brakeModel = x.GetAttrEnum<Bremsbauart>("Bremsbauart", Bremsbauart.Undefined);
       _loesezugtyp = x.GetAttrValue("Loesezugtyp", 0);
       _umstellgewicht = x.GetAttrValue("Umstellgewicht", 0);
-
+      _anzahlAbsperrhaehne = x.GetAttrValue("AnzahlAbsperrhaehne", 0);
       _bremsenKennungV = new BremsenKennungV(this, x.Element("BremsenKennungV"));
       _bremseP = x.GetOptionalElement(this, "BremseP", (p, c) => new BremseP(p, c));
       _bremseG = x.GetOptionalElement(this, "BremseG", (p, c) => new BremseG(p, c));
@@ -208,6 +211,7 @@ namespace ZusiKlassenLib.Vehicle
       writer.WriteAttributeIf(_nAxles > 0, "AnzahlAchsen", _nAxles);
       writer.WriteAttributeIf(_loesezugtyp > 0, "Loesezugtyp", _loesezugtyp);
       writer.WriteAttributeIf(_umstellgewicht > 0, "Umstellgewicht", _umstellgewicht);
+      writer.WriteAttributeIf(_anzahlAbsperrhaehne > 0, "AnzahlAbsperrhaehne", _anzahlAbsperrhaehne);
       writer.WriteAttributeIf(_brakeModel > Bremsbauart.Undefined, "Bremsbauart", (int)_brakeModel);
     }
 

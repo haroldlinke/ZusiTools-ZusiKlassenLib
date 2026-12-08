@@ -89,6 +89,7 @@ namespace ZusiKlassenLib.Fahrplan
     private readonly BoolAttribute _eigeneZugart;
     private readonly StringAttribute _fahrzeugZusatzinfo;
     private readonly IntAttribute _startantriebIndex;
+    private readonly StringAttribute _nvrNummer;
 
     #endregion
 
@@ -119,6 +120,7 @@ namespace ZusiKlassenLib.Fahrplan
     }
     public bool EigeneBremsstellung => _eigeneBremsstellung;
     public string Bremsstellung => _bremsstellung;
+    public string NVRNummer => _nvrNummer;
     //public Zugart Zugart => _zugart;
     //public bool Tuerignorieren => _tuerignorieren;
     public bool Tuerignorieren
@@ -160,6 +162,7 @@ namespace ZusiKlassenLib.Fahrplan
       set => _saSchaltung.Value = value;
     }
 
+
     public int VariantenIndex { get => _variantenIndex; }
 
     public Zugdaten ZugdatenPZB => _zugdatenPZB;
@@ -184,12 +187,14 @@ namespace ZusiKlassenLib.Fahrplan
       _gedreht = new BoolAttribute(x, "Gedreht");
       _eigeneBremsstellung = new BoolAttribute(x, "EigeneBremsstellung");
       _bremsstellung = new StringAttribute(x, "Bremsstellung");
+      _nvrNummer = new StringAttribute(x, "NVRNummer");
       _startantriebIndex = new IntAttribute(x, "StartAntriebIndex");
 
       _tuerignorieren = new BoolAttribute(x, "Tuerignorieren");
       _fahrzeugZusatzinfo = new StringAttribute(x, "FahrzeugZusatzinfo");
 
       _bremsstellungFahrzeug = new EnumAttribute<Bremsstellung>(x, "BremsstellungFahrzeug");
+      
 
       _datei = new Datei(this, x.Element("Datei"));
 
@@ -219,9 +224,11 @@ namespace ZusiKlassenLib.Fahrplan
       _gedreht = new BoolAttribute(source._gedreht);
       _eigeneBremsstellung = new BoolAttribute(source._eigeneBremsstellung);
       _bremsstellung = new StringAttribute(source._bremsstellung);
+      _nvrNummer = new StringAttribute(source._nvrNummer);
       _tuerignorieren = new BoolAttribute(source._tuerignorieren);
       _fahrzeugZusatzinfo = new StringAttribute(source._fahrzeugZusatzinfo);
       _bremsstellungFahrzeug = source._bremsstellungFahrzeug;
+      
       _startantriebIndex = new IntAttribute(source._startantriebIndex);
 
       _datei = new Datei(this, source._datei);
@@ -274,9 +281,11 @@ namespace ZusiKlassenLib.Fahrplan
       _saSchaltung.Write(writer);
       _gedreht.Write(writer);
       _bremsstellung.Write(writer);
+      _nvrNummer.Write(writer);
       _tuerignorieren.Write(writer);
       _fahrzeugZusatzinfo.Write(writer);
       _startantriebIndex.Write(writer);
+      
 
       Bremsstellung bs = _bremsstellungFahrzeug.Value;
       if (bs == Vehicle.Bremsstellung.G || bs == Vehicle.Bremsstellung.P || bs == Vehicle.Bremsstellung.R)

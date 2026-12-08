@@ -29,7 +29,8 @@ namespace ZusiKlassenLib.Vehicle
     {
             "AutomLastabh",
             "Umstellgewicht",
-            "Kennung_BremsgewichtInfoMax"
+            "Kennung_BremsgewichtInfoMax",
+            "AnzahlAbsperrhaehne"
         };
 
     public Bremse_KE_GP(IZusiObjectParent parent, XElement x)
