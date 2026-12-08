@@ -79,7 +79,7 @@ namespace ZusiKlassenLib.Buchfahrplan
     private readonly Bremsstellung _bremsstellungZug;
     private readonly Datei _fpn;
     private readonly Datei _trn;
-    private readonly UTM _utm;
+    private readonly ZusiKlassenLib.Common.UTM _utm;
     private readonly double _lengthLocos;
     private readonly string _verkehrstage;
     private readonly bool _grenzlast;
@@ -104,7 +104,7 @@ namespace ZusiKlassenLib.Buchfahrplan
     public int MBrh => _mbrh;
     public string Number => _nummer;
     public string Zuglauf => _zuglauf;
-    public UTM UTM => _utm;
+    public ZusiKlassenLib.Common.UTM UTM => _utm;
     public string Verkehrstage => _verkehrstage;
     public bool Grenzlast => _grenzlast;
     public string FplBremsstellungTextvorgabe => _fplBremsstellungTextvorgabe;
@@ -135,7 +135,7 @@ namespace ZusiKlassenLib.Buchfahrplan
 
       _fpn = GetOptionalObject<Datei>(this, x.Element("Datei_fpn"));
       _trn = GetOptionalObject<Datei>(this, x.Element("Datei_trn"));
-      _utm = GetOptionalObject<UTM>(this, x.Element("UTM"));
+      _utm = GetOptionalObject<ZusiKlassenLib.Common.UTM>(this, x.Element("UTM"));
 
       _fzgs.AddRange(from XElement xe in x.Elements("Fzg")
                      select new Fzg(this, xe));

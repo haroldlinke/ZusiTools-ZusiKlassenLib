@@ -149,7 +149,7 @@ namespace ZusiKlassenLib.Vehicle
 #if DEBUG
           if (kind == VehicleKind.Unknown)
           {
-            _log.Debug($"{Filename}: unknown kind");
+            _log.Error($"{Filename}: unknown kind");
           }
 #endif
         }

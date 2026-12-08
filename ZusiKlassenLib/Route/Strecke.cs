@@ -47,7 +47,7 @@ namespace ZusiKlassenLib.Route
     private readonly Datei _befehlsKonfiguration;
     private readonly Datei _kachelpfad;
     private readonly Datei _panoramaDatei;
-    private readonly UTM _utm;
+    private readonly ZusiKlassenLib.Common.UTM _utm;
     private readonly Huellkurve _huellkurve;
     private readonly SkyDome _skyDome;
     private readonly string _rekTiefe;
@@ -75,7 +75,7 @@ namespace ZusiKlassenLib.Route
     public string SaegelinienEreignisse => _saegelinienEreignisse;
     public List<StreckenStandort> StreckenStandorte => _streckenStandorte;
     public List<StrElement> StrElements => _strElements;
-    public UTM Utm => _utm;
+    public ZusiKlassenLib.Common.UTM Utm => _utm;
 
     //---------------------------------------------------------------------
     public Strecke(ZusiDocumentBase parent, XElement x)
@@ -89,7 +89,7 @@ namespace ZusiKlassenLib.Route
       _hintergrundDatei = GetOptionalObject<Datei>(this, x.Element("HintergrundDatei"));
       _befehlsKonfiguration = GetOptionalObject<Datei>(this, x.Element("BefehlsKonfiguration"));
       _kachelpfad = GetOptionalObject<Datei>(this, x.Element("Kachelpfad"));
-      _utm = GetOptionalObject<UTM>(this, x.Element("UTM"));
+      _utm = GetOptionalObject<ZusiKlassenLib.Common.UTM>(this, x.Element("UTM"));
       _huellkurve = GetOptionalObject<Huellkurve>(this, x.Element("Huellkurve"));
       _skyDome = GetOptionalObject<SkyDome>(this, x.Element("SkyDome"));
       _beschreibung = GetOptionalObject<Beschreibung>(this, x.Element("Beschreibung"));

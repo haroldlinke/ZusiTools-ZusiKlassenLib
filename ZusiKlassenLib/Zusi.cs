@@ -1,4 +1,5 @@
 ﻿//#define WITH_WORKINGDIRS
+// Zusi.cs - Version: 8.8.4-osm.45 (2026-11-27) - Cache fuer aufgeloeste Pfade und vorhandene Dateien (weniger File.Exists beim Laden)
 
 using log4net;
 using Microsoft.Win32;
@@ -18,6 +19,7 @@ namespace ZusiKlassenLib
     Official,
     OfficialProf,
     DataDir,
+    TempDir,
 #if WITH_WORKINGDIRS
         DataDirProf,
         WorkerDirA,
@@ -34,7 +36,8 @@ namespace ZusiKlassenLib
 #if WITH_WORKINGDIRS
         private readonly string[] _dataPath = new string[] { null, null, null, null, null, null, null, null };
 #else
-    private readonly string[] _dataPath = new string[] { null, null, null, null };
+    //private readonly string[] _dataPath = new string[] { null, null, null, null };
+    private readonly string[] _dataPath = new string[] { null, null, null, null, null };
 #endif
 
     public int Length => _dataPath.Length;
@@ -95,6 +98,35 @@ namespace ZusiKlassenLib
 
     private readonly ZusiDataPath _dataPath = new();
 
+    // 8.8.4-osm.45: beim Laden werden fuer jedes Fahrzeug jedes Zuges die Datenverzeichnisse per File.Exists
+    //   durchsucht (bis zu 5 Aufrufe pro Fahrzeug, bei ~27.000 Zuegen hunderttausende Dateisystemzugriffe).
+    //   Gefundene Pfade und vorhandene Dateien werden gemerkt. Nur positive Ergebnisse, damit neu angelegte Dateien
+    //   gefunden werden. LeereDateiCache() beim Neuladen.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Pfad, DataPathType Art)> s_pfadCache =
+        new(StringComparer.OrdinalIgnoreCase);
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> s_vorhandeneDateien =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>8.8.4-osm.45: File.Exists mit Cache fuer vorhandene Dateien.</summary>
+    public static bool DateiExistiert(string pfad)
+    {
+      if (string.IsNullOrEmpty(pfad))
+        return false;
+      if (s_vorhandeneDateien.ContainsKey(pfad))
+        return true;
+      if (!File.Exists(pfad))
+        return false;
+      s_vorhandeneDateien.TryAdd(pfad, 0);
+      return true;
+    }
+
+    /// <summary>8.8.4-osm.45: Caches leeren (z.B. vor "Fahrplaene neu laden").</summary>
+    public static void LeereDateiCache()
+    {
+      s_pfadCache.Clear();
+      s_vorhandeneDateien.Clear();
+    }
+
     public static ZusiDataPath DataPath => Instance._dataPath;
     public static string Executable => Instance._executable;
     public static string InfrastructureDataPath => Instance._infrastructureDataPath;
@@ -151,6 +183,11 @@ namespace ZusiKlassenLib
         {
           if (dataPath == DataPathType.Unknown)
           {
+            if (s_pfadCache.TryGetValue(fileName, out var bekannt)) // 8.8.4-osm.45
+            {
+              dataPath = bekannt.Art;
+              return bekannt.Pfad;
+            }
             for (int i = _dataPath.Length - 1; i >= 0; i--)
             {
               string p = _dataPath[i];
@@ -158,9 +195,11 @@ namespace ZusiKlassenLib
                 continue;
 
               string path = PathHelper.BuildPath(p, fileName);
-              if (File.Exists(path))
+              //if (File.Exists(path)) // 8.8.4-osm.45
+              if (DateiExistiert(path))  // 8.8.4-osm.45
               {
                 dataPath = (DataPathType)(i + 1);
+                s_pfadCache.TryAdd(fileName, (path, dataPath)); // 8.8.4-osm.45
                 return path;
               }
             }
@@ -366,7 +405,7 @@ namespace ZusiKlassenLib
       string s = hklm.GetValue(name) as string;
       if (string.IsNullOrEmpty(s))
       {
-        _log.Debug("usual ZusiVerzeichnis not found, trying Steam-Version ...");
+        _log.Info("usual ZusiVerzeichnis not found, trying Steam-Version ...");
         // Steam-Version versuchen
         suffix = _steamSuffix;
         name += suffix;
@@ -374,7 +413,7 @@ namespace ZusiKlassenLib
         if (string.IsNullOrEmpty(s))
         {
           // Zusi nicht gefunden, Abbruch
-          _log.Debug("even ZusiVerzeichnisSteam is not there. Giving up :(");
+          _log.Info("even ZusiVerzeichnisSteam is not there. Giving up :(");
           return;
         }
         _steamVersion = true;
@@ -383,7 +422,7 @@ namespace ZusiKlassenLib
 
       name = _dataOfficialPathKey + suffix;
       _dataPath[0] = hklm.GetValue(name) as string;
-      _log.Debug($"{name}: '{_dataPath[0]}'");
+      _log.Info($"{name}: '{_dataPath[0]}'");
 
       if (!_steamVersion)
       {
@@ -396,7 +435,7 @@ namespace ZusiKlassenLib
 
       name = _dataPathKey + suffix;
       _dataPath[2] = hklm.GetValue(name) as string;
-      _log.Debug($"{name}: '{_dataPath[2]}'");
+      _log.Info($"{name}: '{_dataPath[2]}'");
 
       if (!_steamVersion)
       {
@@ -404,10 +443,14 @@ namespace ZusiKlassenLib
         _dataPath[3] = hklm.GetValue(name) as string;
       }
 
+      // Temporary path for trains with replaced vehicles or locos
+
+      _dataPath[4] = _dataPath[2] + "Temp\\trn\\";
+
       // Achtung: NUR FÜR PROF AUSGEBEN
       if (_profVersion)
       {
-        _log.Debug($"{name}: '{_dataPath[3]}'");
+        _log.Info($"{name}: '{_dataPath[3]}'");
       }
 
 #if WITH_WORKINGDIRS
