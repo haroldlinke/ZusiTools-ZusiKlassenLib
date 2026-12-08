@@ -328,5 +328,14 @@ namespace ZusiKlassenLib
   // 6.5.1
   // Attribute 'FplBremsstellungTextvorgabe' of node 'Buchfahrplan'
 
+  // 8.0.13
+  // concurrency problem in VehicleCache fixed
 
+  // 8.1.0 - 08.12.2026
+  // Stand aus ZusiStart zurueckgefuehrt (dort bisher als eigene Kopie "ZusiKlassenLib2" gepflegt):
+  // - neue Klassen: FahrzeugVariantenDatei, FahrzeugVariantenLink, RoundtripPruefung, UnbekannteXmlDaten
+  // - ZusiDocumentBase: SpeichereAlsText (Dokument als Text schreiben, z.B. fuer die Roundtrip-Pruefung)
+  // - Zug: EnergieVorgabe ist jetzt long (statt int)
+  // - unbekannte Attribute/Elemente bleiben beim Speichern erhalten; diverse Korrekturen (FahrzeugVarianten, VehicleCache, UTM, Zusi)
+  // - neue Abhaengigkeit: Newtonsoft.Json 13.0.1
 }

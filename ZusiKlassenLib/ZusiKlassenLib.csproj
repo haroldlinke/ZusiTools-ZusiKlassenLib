@@ -3,10 +3,11 @@
 	<PropertyGroup>
 		<TargetFrameworks>net6.0-windows;net8.0-windows</TargetFrameworks>
 		<UseWPF>true</UseWPF>
-		<Version>8.0.9</Version>
+		<Version>8.1.0</Version>
 		<Authors>Holger Maaß, Harold Linke</Authors>
 		<Description>Bibliothek für Zugriff auf Zusi-XML-Objekte</Description>
-		<Copyright>Copyright © 2016-2025 Holger Maaß, Harold Linke</Copyright>
+		<Copyright>Copyright © 2016-2026 Holger Maaß, Harold Linke</Copyright>
+		<PackageReleaseNotes>8.1.0: Stand aus ZusiStart (bisher ZusiKlassenLib2) zurueckgefuehrt: u.a. FahrzeugVarianten-Datei/-Link, Roundtrip-Pruefung und unbekannte XML-Daten erhalten, SpeichereAlsText, EnergieVorgabe als long</PackageReleaseNotes>
 		<GeneratePackageOnBuild>true</GeneratePackageOnBuild>
 		<LangVersion>9.0</LangVersion>
 		<PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -24,6 +25,7 @@
 	  <PackageReference Include="DDSLib.WPF" Version="8.0.1" />
 	  <PackageReference Include="Sovoma" Version="8.0.1" />
 	  <PackageReference Include="Sovoma.WPF" Version="8.0.1" />
+	  <PackageReference Include="Newtonsoft.Json" Version="13.0.1" />
 	</ItemGroup>
 
 </Project>

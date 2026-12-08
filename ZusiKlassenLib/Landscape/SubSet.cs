@@ -321,7 +321,7 @@ namespace ZusiKlassenLib.Landscape
                 {
                     if (ZusiColor.TryParse(_ce, out Color ce))
                     {
-                        m = new(new SolidColorBrush(cd.Coalescence(ce)));
+                        m = new DiffuseMaterial(new SolidColorBrush(ZusiKlassenLib.Common.ZusiColor.Coalescence(cd, ce)));
                     }
                     else
                     {
