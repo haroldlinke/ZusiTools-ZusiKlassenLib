@@ -1,4 +1,5 @@
-﻿/*
+﻿// Buchfahrplan.cs - Version: 8.8.6-osm.167 (2026-12-17) - Folgeteile (weitere <Buchfahrplan> derselben Datei) und AlleFplZeilen
+/*
  * Copyright 2017-2021 Holger Maaß
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -94,6 +95,19 @@ namespace ZusiKlassenLib.Buchfahrplan
     public string BR => _br;
     public int BremsH => _bremsh;
     public List<FplZeile> FplZeilen => _fplZeilen;
+
+    // Folgeteile aus derselben Datei (Wendezug mit Zugnummernwechsel: z. B. 90334 hin, 90337 zurueck) // 8.8.6-osm.167
+    private readonly List<Buchfahrplan> _folgeteile = new(); // 8.8.6-osm.167
+    public IReadOnlyList<Buchfahrplan> Folgeteile => _folgeteile; // 8.8.6-osm.167
+    // alle Zeilen der ganzen Fahrt: eigene Zeilen, dann die der Folgeteile // 8.8.6-osm.167
+    public List<FplZeile> AlleFplZeilen => _folgeteile.Count == 0 ? _fplZeilen : _fplZeilen.Concat(_folgeteile.SelectMany(t => t._fplZeilen)).ToList(); // 8.8.6-osm.167
+
+    public void SetzeFolgeteile(IEnumerable<Buchfahrplan> teile) // 8.8.6-osm.167
+    {
+      _folgeteile.Clear(); // 8.8.6-osm.167
+      if (teile != null) // 8.8.6-osm.167
+        _folgeteile.AddRange(teile.Where(t => t != null && !ReferenceEquals(t, this))); // 8.8.6-osm.167
+    }
     public string Gattung => _gattung;
     public string GNTSpalte => _gntSpalte;
     public double KmStart => _kmStart;

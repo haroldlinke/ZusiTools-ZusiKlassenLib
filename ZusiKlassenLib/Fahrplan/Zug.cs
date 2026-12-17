@@ -1,4 +1,5 @@
-﻿// Zug.cs - Version: 8.8.4-osm.42 (2026-11-27) - FplZuglaenge ohne Rundung schreiben (Originaltext)
+﻿// Zug.cs - Version: 8.8.6-osm.167 (2026-12-17) - Buchfahrplan: Folgeteile aus derselben Datei setzen
+// Zug.cs - Version: 8.8.4-osm.42 (2026-11-27) - FplZuglaenge ohne Rundung schreiben (Originaltext)
 // Zug.cs - Version: 8.8.4-osm.41 (2026-11-27) - FplZuglaenge (Schreibweise), MBrh/EnergieVorgabe ohne Genauigkeitsverlust, Bremsstellung(Zug) auch mit Wert G, Aufgleisreferenz erhalten
 /*
  * Copyright 2017-2021 Holger Maaß
@@ -393,6 +394,7 @@ namespace ZusiKlassenLib.Fahrplan
             BuchfahrplanDatei bfd = new(bfrd.FullPath);
             bfd.Parse();
             _buchfahrplan = bfd.Root;
+            _buchfahrplan?.SetzeFolgeteile(bfd.WeitereRoots); // zweiter Buchfahrplan eines Wendezuges // 8.8.6-osm.167
           }
           catch { }
         }

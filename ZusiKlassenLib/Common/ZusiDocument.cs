@@ -1,4 +1,5 @@
-﻿// ZusiDocument.cs - Version: 8.8.4-osm.40 (2026-11-27) - Attribute des Wurzelelements und unbekannte Elemente unter
+﻿// ZusiDocument.cs - Version: 8.8.6-osm.167 (2026-12-17) - weitere Dokumentelemente gleichen Namens (WeitereRoots) lesen und schreiben
+// ZusiDocument.cs - Version: 8.8.4-osm.40 (2026-11-27) - Attribute des Wurzelelements und unbekannte Elemente unter
 //                    dem Wurzelelement werden aufbewahrt und beim Speichern unveraendert geschrieben
 using Sovoma;
 using System;
@@ -27,6 +28,10 @@ namespace ZusiKlassenLib.Common
         public string DocElementTag => _docElementTag;
 
         public T Root => _root;
+
+        // weitere Dokumentelemente gleichen Namens (z. B. zweites <Buchfahrplan> eines Wendezuges mit Zugnummernwechsel) // 8.8.6-osm.167
+        private List<T> _weitereRoots = new List<T>(); // 8.8.6-osm.167
+        public IReadOnlyList<T> WeitereRoots => _weitereRoots; // 8.8.6-osm.167
 
         //---------------------------------------------------------------------
         public static bool IsDocumentValid(string filename, string docElementTag)
@@ -176,6 +181,7 @@ namespace ZusiKlassenLib.Common
                 throw new ArgumentException(string.Format("Specified doc element ({0}) doesn't exists", _docElementTag));
             }
             _root = CreateDocElement(xdoc);
+            _weitereRoots = xroot.Elements(_docElementTag).Skip(1).Select(CreateDocElement).ToList(); // bisher verworfen (auch beim Speichern) // 8.8.6-osm.167
         }
 
         //---------------------------------------------------------------------
@@ -193,6 +199,8 @@ namespace ZusiKlassenLib.Common
             }
             _info?.Save(writer);
             _root.Save(writer);
+            foreach (T weitere in _weitereRoots) // 8.8.6-osm.167
+                weitere.Save(writer); // 8.8.6-osm.167
             if (_wurzelUnbekannt != null) // 8.8.4-osm.40
             {
                 foreach (XElement e in _wurzelUnbekannt)
