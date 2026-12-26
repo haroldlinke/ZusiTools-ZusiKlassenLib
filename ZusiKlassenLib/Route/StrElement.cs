@@ -1,4 +1,5 @@
-﻿// StrElement.cs - Version: 8.8.4-osm.65 (2026-11-28) - Getter fuer Ueberh, Oberbau, Drahthoehe, Anschluss und Nachfolger (Routegraph)
+﻿// StrElement.cs - Version: 8.1.2 (2026-12-26) - Attribut PriotauschNorm (Vorzugsstrang der Weiche getauscht)
+// StrElement.cs - Version: 8.8.4-osm.65 (2026-11-28) - Getter fuer Ueberh, Oberbau, Drahthoehe, Anschluss und Nachfolger (Routegraph)
 using Sovoma;
 using System;
 using System.Collections.Generic;
@@ -34,7 +35,9 @@ namespace ZusiKlassenLib.Route
             "Oberbau",
             "Volt",
             "Drahthoehe",
-            "Zwangshelligkeit"
+            //"Zwangshelligkeit" // 8.1.2
+            "Zwangshelligkeit",
+            "PriotauschNorm" // 8.1.2
         };
 
         private static readonly string[] _knownElems =
@@ -61,6 +64,7 @@ namespace ZusiKlassenLib.Route
         private readonly int _volt;
         private readonly string _drahtHoehe;
         private readonly string _zwangshelligkeit;
+        private readonly string _priotauschNorm;   // 8.1.2
 
         private ZPoint3D _green;
         private ZPoint3D _blue;
@@ -116,6 +120,7 @@ namespace ZusiKlassenLib.Route
         public string Oberbau => _oberbau;
         public string Drahthoehe => _drahtHoehe;
         public string Anschluss => _anschluss;
+        public string PriotauschNorm => _priotauschNorm;    // 8.1.2 (Rohwert, "" = nicht angegeben)
         public IReadOnlyList<Nach> NachNorm => _nachNorm;
         public IReadOnlyList<Nach> NachGegen => _nachGegen;
         public IReadOnlyList<NachModul> NachNormModul => _nachNormModul;
@@ -135,6 +140,7 @@ namespace ZusiKlassenLib.Route
             _volt = x.GetAttrValue("Volt", -1);
             _drahtHoehe = x.GetAttrValue("Drahthoehe", "");
             _zwangshelligkeit = x.GetAttrValue("Zwangshelligkeit", "");
+            _priotauschNorm = x.GetAttrValue("PriotauschNorm", "");    // 8.1.2
 
             _green = new ZPoint3D(this, x.Element("g"));
             _blue = new ZPoint3D(this, x.Element("b"));
@@ -177,6 +183,7 @@ namespace ZusiKlassenLib.Route
             _volt = source._volt;
             _drahtHoehe = source._drahtHoehe;
             _zwangshelligkeit = source._zwangshelligkeit;
+            _priotauschNorm = source._priotauschNorm; // 8.1.2
 
             _green = new ZPoint3D(this, source._green);
             _blue = new ZPoint3D(this, source._blue);
@@ -360,6 +367,7 @@ namespace ZusiKlassenLib.Route
             writer.WriteAttribute("Nr", _nr);
             writer.WriteAttributeDoubleIf(_kr != 0, "kr", _kr, 4);
             writer.WriteAttributeStringIfNotEmpty("Anschluss", _anschluss);
+            writer.WriteAttributeStringIfNotEmpty("PriotauschNorm", _priotauschNorm); // 8.1.2
             writer.WriteAttributeIf(_fkt != StrElementFuncs.None, "Fkt", (int)_fkt);
             writer.WriteAttributeStringIfNotEmpty("Drahthoehe", _drahtHoehe);
             writer.WriteAttributeIf(_volt > -1, "Volt", _volt);
