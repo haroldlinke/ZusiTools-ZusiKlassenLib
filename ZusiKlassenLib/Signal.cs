@@ -1,4 +1,5 @@
-﻿// Signal.cs - Version: 8.8.4-osm.65 (2026-11-28) - Getter Signalname, Stellwerk, NameBetriebsstelle (Routegraph)
+﻿// Signal.cs - Version: 8.1.2 (2026-12-26) - Getter HsigBegriffe, VsigBegriffe, MatrixEintraege, Ersatzsignale (Fahrstrassen-Finder in ZusiStart)
+// Signal.cs - Version: 8.8.4-osm.65 (2026-11-28) - Getter Signalname, Stellwerk, NameBetriebsstelle (Routegraph)
 using Sovoma;
 using System;
 using System.Collections.Generic;
@@ -262,6 +263,9 @@ namespace ZusiKlassenLib
         private readonly int _fahrstrTyp;
         private readonly double _hsigGeschw;
 
+        public int FahrstrTyp => _fahrstrTyp;                                         // 8.1.2 (Bitfeld: 1 Fahrweg, 2 Rangier, 4 Zug, 8 Anzeige)
+        public double HsigGeschw => double.IsNaN(_hsigGeschw) ? 0.0 : _hsigGeschw;    // 8.1.2 (m/s, fehlendes Attribut = 0)
+
         //---------------------------------------------------------------------
         public HsigBegriff(IZusiObjectParent parent, XElement x)
             : base(parent, x)
@@ -301,6 +305,8 @@ namespace ZusiKlassenLib
         #endregion
 
         private readonly double _vsigGeschw;
+
+        public double VsigGeschw => double.IsNaN(_vsigGeschw) ? 0.0 : _vsigGeschw;    // 8.1.2 (m/s, fehlendes Attribut = 0)
 
         //---------------------------------------------------------------------
         public VsigBegriff(IZusiObjectParent parent, XElement x)
@@ -349,6 +355,8 @@ namespace ZusiKlassenLib
         private readonly double _matrixGeschw;
 
         private readonly List<Ereignis> _ereignisse = new();
+
+        public IReadOnlyList<Ereignis> Ereignisse => _ereignisse; // 8.1.2
 
         //---------------------------------------------------------------------
         public MatrixEintrag(IZusiObjectParent parent, XElement x)
@@ -517,6 +525,11 @@ namespace ZusiKlassenLib
         private readonly List<Ersatzsignal> _ersatzSignale = new();
 
         public SignalFlags Flags => _flags;
+
+        public IReadOnlyList<HsigBegriff> HsigBegriffe => _hsigBegriffe;          // 8.1.2 (Zeilen der Signalmatrix)
+        public IReadOnlyList<VsigBegriff> VsigBegriffe => _vsigBegriffe;          // 8.1.2 (Spalten der Signalmatrix)
+        public IReadOnlyList<MatrixEintrag> MatrixEintraege => _matrixEintraege;  // 8.1.2 (zeilenweise)
+        public IReadOnlyList<Ersatzsignal> Ersatzsignale => _ersatzSignale;       // 8.1.2
 
         public ZPoint3D Pivot
         {

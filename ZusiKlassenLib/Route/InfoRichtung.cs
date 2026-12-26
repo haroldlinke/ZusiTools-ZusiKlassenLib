@@ -1,4 +1,5 @@
-﻿// InfoRichtung.cs - Version: 8.8.4-osm.65 (2026-11-28) - Getter VMax (Routegraph)
+﻿// InfoRichtung.cs - Version: 8.1.2 (2026-12-26) - Getter Reg (Fahrstrassen-Finder in ZusiStart)
+// InfoRichtung.cs - Version: 8.8.4-osm.65 (2026-11-28) - Getter VMax (Routegraph)
 using Sovoma;
 using System.Collections.Generic;
 using System.Xml;
@@ -43,6 +44,8 @@ namespace ZusiKlassenLib.Route
         public double Km => _km;
 
         public double VMax => _vmax; // 8.8.4-osm.65 Routegraph (m/s)
+
+        public string Reg => _reg; // 8.1.2 Registernummer (Rohwert wie in der Datei)
 
         public int Pos
         {

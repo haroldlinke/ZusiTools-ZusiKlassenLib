@@ -338,4 +338,10 @@ namespace ZusiKlassenLib
   // - Zug: EnergieVorgabe ist jetzt long (statt int)
   // - unbekannte Attribute/Elemente bleiben beim Speichern erhalten; diverse Korrekturen (FahrzeugVarianten, VehicleCache, UTM, Zusi)
   // - neue Abhaengigkeit: Newtonsoft.Json 13.0.1
+
+  // 8.1.2 - 26.12.2026
+  // fuer den Fahrstrassen-Finder im Routegraph von ZusiStart:
+  // - Signal: HsigBegriffe, VsigBegriffe, MatrixEintraege (mit Ereignissen) und Ersatzsignale lesbar
+  // - InfoRichtung: Reg (Registernummer) lesbar
+  // - StrElement: Attribut PriotauschNorm (Vorzugsstrang getauscht) wird gelesen und geschrieben (bisher unbekanntes Attribut)
 }
